@@ -1,0 +1,14 @@
+# Rust
+target/
+**/*.rs.bk
+
+# React / Node (для будущего client/)
+node_modules/
+dist/
+.env
+
+# IDE и система
+.vscode/
+.DS_Store
+Thumbs.db
+EOF
