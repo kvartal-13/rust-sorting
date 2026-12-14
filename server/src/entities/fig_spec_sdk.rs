@@ -41,4 +41,26 @@ impl FigSpecSdk {
             _lib: lib,
         })
     }
+    pub fn camera_available(&self) -> bool {
+        unsafe { (self.fs_camera_available)() == 1 }
+    }
+
+    pub fn init(&self) -> Result<(), String> {
+        let code = unsafe { (self.fs_init)() };
+        if code == 0 {
+            Ok(())
+        } else {
+            Err(self.last_error())
+        }
+    }
+
+    pub fn version(&self) -> String {
+        let mut buf = [0u8; 256];
+        unsafe {
+            (self.fs_version)(buf.as_mut_ptr() as *mut c_char, buf.len() as c_int);
+            std::ffi::CStr::from_ptr(buf.as_ptr() as *const c_char)
+                .to_string_lossy()
+                .into_owned()
+        }
+    }
 }
