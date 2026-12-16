@@ -1,4 +1,6 @@
-#[derive(Debug)]
+use std::fs::File;
+use std::io::{BufReader, Read, Seek, SeekFrom};
+// #[derive(Debug)]
 pub struct EnviHeader {
     pub samples: usize,
     pub lines: usize,
@@ -86,5 +88,59 @@ impl EnviHeader {
             wavelengths,
             default_bands,
         })
+    }
+}
+
+pub struct EnviSpeReader {
+    pub header: EnviHeader,
+    pub reader: BufReader<File>,
+    pub raw_buf: Vec<u8>,
+    pub current_line: usize,
+}
+
+impl EnviSpeReader {
+    pub fn open(hdr_path: &str, spe_path: &str) -> Result<Self, Box<dyn std::error::Error>> {
+        let hdr = EnviHeader::from_file(hdr_path)?;
+
+        if hdr.interleave != "bil" || hdr.data_type != 4 {
+            return Err("Header interleave or data_type is incorrect".into());
+        }
+        let mut file = File::open(spe_path)?;
+
+        if hdr.header_offset > 0 {
+            file.seek(SeekFrom::Start(hdr.header_offset))?;
+        }
+        let size = hdr.samples * hdr.bands * 4;
+
+        return Ok(Self {
+            header: hdr,
+            reader: BufReader::with_capacity(size * 16, file),
+            raw_buf: vec![0u8; size],
+            current_line: 0,
+        });
+    }
+    pub fn next_frame(&mut self, out: &mut Vec<f32>) -> std::io::Result<bool> {
+        if self.current_line >= self.header.lines {
+            return Ok(false);
+        };
+        match self.reader.read_exact(&mut self.raw_buf) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => return Ok(false),
+            Err(e) => return Err(e),
+        }
+        out.clear();
+
+        for chunk in self.raw_buf.chunks_exact(4) {
+            let chunk = chunk.try_into().unwrap();
+            let number: f32;
+            if self.header.byte_order == 0 {
+                number = f32::from_le_bytes(chunk);
+            } else {
+                number = f32::from_be_bytes(chunk);
+            }
+            out.push(number);
+        }
+        self.current_line += 1;
+        Ok(true)
     }
 }
