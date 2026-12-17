@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 
+import { grpc } from "../../lib/grps";
+
 import { pushStrip } from "./utils";
 const WIDTH = 640; // samples из .hdr
 const HEIGHT = 600; // высота видимой ленты
@@ -7,26 +9,21 @@ const BATCH_ROWS = 25;
 export const WaterFall = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [status, setStatus] = useState("disconnected");
-  const pushTestStrip = (canvas: HTMLCanvasElement) => {
-    const buf = new Uint8ClampedArray(WIDTH * BATCH_ROWS * 4);
-    const r = Math.floor(Math.random() * 255);
-    const g = Math.floor(Math.random() * 255);
-    const b = Math.floor(Math.random() * 255);
-
-    for (let i = 0; i < buf.length; i += 4) {
-      buf[i] = r;
-      buf[i + 1] = g;
-      buf[i + 2] = b;
-      buf[i + 3] = 255; // Alpha = непрозрачный
+  const start = async (canvas: HTMLCanvasElement) => {
+    for await (const frame of grpc.streamFrames({
+      batchRows: 25,
+      targetFps: 20,
+    })) {
+      pushStrip({
+        rgba: frame.rgba,
+        rows: frame.rows,
+        width: WIDTH,
+        height: HEIGHT,
+        canvas,
+      });
     }
-    pushStrip({
-      rgba: buf,
-      rows: BATCH_ROWS,
-      wigth: WIDTH,
-      height: HEIGHT,
-      canvas,
-    });
   };
+
   return (
     <div style={{ padding: 20, fontFamily: "sans-serif" }}>
       <div
@@ -43,7 +40,7 @@ export const WaterFall = () => {
         <button
           onClick={() => {
             if (canvasRef.current == null) return;
-            pushTestStrip(canvasRef.current);
+            void start(canvasRef.current);
           }}
         >
           Кинуть тестовую полосу

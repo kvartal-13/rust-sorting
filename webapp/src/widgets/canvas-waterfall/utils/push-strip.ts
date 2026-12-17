@@ -1,10 +1,8 @@
-import type React from "react";
-
 interface PushStripProps {
-  rgba: Uint8ClampedArray<ArrayBuffer>;
+  rgba: Uint8Array;
   rows: number;
   canvas: HTMLCanvasElement;
-  wigth: number;
+  width: number;
   height: number;
 }
 
@@ -12,7 +10,7 @@ export const pushStrip = ({
   rgba,
   rows,
   canvas,
-  wigth,
+  width,
   height,
 }: PushStripProps) => {
   const ctx = canvas.getContext("2d");
@@ -22,16 +20,21 @@ export const pushStrip = ({
   ctx.drawImage(
     canvas,
     0,
-    0,
-    wigth,
+    rows,
+    width,
     height - rows,
     0,
-    rows,
-    wigth,
+    0,
+    width,
     height - rows,
   );
 
   // 2. Вставляем новую полосу в самый верх (y = 0)
-  const imgData = new ImageData(rgba, wigth, rows);
-  ctx.putImageData(imgData, 0, 0);
+  const clamped = new Uint8ClampedArray(
+    rgba.buffer as ArrayBuffer,
+    rgba.byteOffset,
+    rgba.byteLength,
+  );
+  const img = new ImageData(clamped, width, rows);
+  ctx.putImageData(img, 0, height - rows);
 };
