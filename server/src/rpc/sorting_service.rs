@@ -18,7 +18,7 @@ pub mod pb {
     tonic::include_proto!("sorting.v1");
 }
 #[derive(Default)]
-struct MyGrpcService {
+pub struct MyGrpcService {
     paused: Arc<AtomicBool>,
 }
 #[tonic::async_trait]

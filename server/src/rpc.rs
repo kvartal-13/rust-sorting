@@ -1,1 +1,1 @@
-mod sorting_service;
+pub mod sorting_service;

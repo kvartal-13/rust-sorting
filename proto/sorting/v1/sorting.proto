@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package sorting.v1;
+
+service SortingService {
+  rpc StreamFrames (StreamFramesRequest) returns (stream StreamFramesResponse);
+  rpc SetPaused (SetPausedRequest) returns (SetPausedResponse);
+}
+
+message SetPausedResponse {}
+
+message StreamFramesRequest {
+  uint32 batch_rows = 1;
+  uint32 target_fps = 2;
+}
+
+message SetPausedRequest {
+  bool paused = 1;
+}
+
+message StreamFramesResponse {
+  uint32 width = 1;
+  uint32 rows = 2;
+  uint64 line_index = 3;
+  bytes rgba = 4;
+}
