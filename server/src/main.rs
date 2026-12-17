@@ -3,7 +3,6 @@ mod envi;
 mod rpc;
 mod sdk;
 
-use envi::EnviSpeReader;
 use http::HeaderName;
 use rpc::sorting_service::pb::sorting_service_server::SortingServiceServer;
 use std::net::SocketAddr;
@@ -14,10 +13,6 @@ use crate::rpc::sorting_service::MyGrpcService;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    println!("Hello, world!");
-    // let hdr = EnviHeader::from_file(HDR_PATH).expect("ошибка чтения hdr");
-    // println!("{:#?}", hdr);
-
     let addr: SocketAddr = "127.0.0.1:50051".parse()?;
     let cors = CorsLayer::new()
         .allow_origin(Any)
