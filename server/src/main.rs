@@ -11,9 +11,18 @@ use tower_http::cors::{Any, CorsLayer};
 
 use crate::{rpc::sorting_service::MyGrpcService, sdk::sorting_actor::spawn_sorting_actor};
 const DLL_PATH: &str = "fig_spec_sdk/no_camera/FigSpec.Sorting.C.dll";
+const WHITE_CALIBRATION_PATH: &str = "test_data/Temp.figspecwhite";
+const BLACK_CALIBRATION_PATH: &str = "test_data/Temp.figspecblack";
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (sdk_handle, sdk_thread) = spawn_sorting_actor(DLL_PATH.to_string());
+    // sdk_handle
+    //     .load_calibration(
+    //         WHITE_CALIBRATION_PATH.to_string(),
+    //         Some(BLACK_CALIBRATION_PATH.to_string()),
+    //     ) // или None, если чёрного файла нет
+    //     .await?;
+    // println!("Калибровка успешно загружена!");
     let service = MyGrpcService::new(sdk_handle.clone());
     let addr: SocketAddr = "127.0.0.1:50051".parse()?;
     let cors = CorsLayer::new()

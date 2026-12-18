@@ -7,6 +7,11 @@ enum SortingCommand {
         path: String,
         reply: oneshot::Sender<Result<(), String>>,
     },
+    LoadCalibration {
+        white_calib_path: String,
+        black_calib_path: Option<String>,
+        reply: oneshot::Sender<Result<(), String>>,
+    },
     Classify {
         frame: Vec<f32>,
         samples: usize,
@@ -29,6 +34,24 @@ impl SortingHandle {
         if self.tx.send(cmd).await.is_err() {
             return Err("SDK actor stopped".to_string());
         }
+        reply_rx
+            .await
+            .map_err(|_| "SDK actor dropped reply".to_string())?
+    }
+    pub async fn load_calibration(
+        &self,
+        white_path: String,
+        black_path: Option<String>,
+    ) -> Result<(), String> {
+        let (reply_tx, reply_rx) = oneshot::channel();
+        let cmd = SortingCommand::LoadCalibration {
+            white_calib_path: white_path,
+            black_calib_path: black_path,
+            reply: reply_tx,
+        };
+
+        self.tx.send(cmd).await.map_err(|msg| msg.to_string())?;
+
         reply_rx
             .await
             .map_err(|_| "SDK actor dropped reply".to_string())?
@@ -71,6 +94,14 @@ pub fn spawn_sorting_actor(dll_path: String) -> (SortingHandle, std::thread::Joi
             match cmd {
                 SortingCommand::LoadModel { path, reply } => {
                     let res = sdk.load_model(&path).map_err(|e| e.to_string());
+                    let _ = reply.send(res);
+                }
+                SortingCommand::LoadCalibration {
+                    white_calib_path,
+                    black_calib_path,
+                    reply,
+                } => {
+                    let res = sdk.load_calibration(&white_calib_path, black_calib_path.as_deref());
                     let _ = reply.send(res);
                 }
                 SortingCommand::Classify {
