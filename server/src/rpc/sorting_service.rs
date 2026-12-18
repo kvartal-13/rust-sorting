@@ -57,17 +57,34 @@ impl SortingService for MyGrpcService {
 
         let mut camera = TestCamera::new();
         camera.open().map_err(Status::internal)?;
-        let (samples, bands) = camera.size().map_err(Status::internal)?;
-        let rgb_bands = (bands * 3 / 4, bands / 2, bands / 4); // любые 3 полосы по спектру
+        let (samples, bands, wavelengths, default_bands) =
+            camera.size().map_err(Status::internal)?;
+        self.sdk
+            .set_camera_wavelengths(wavelengths)
+            .await
+            .map_err(Status::internal)?;
+        self.sdk
+            .set_display(
+                default_bands[2] as i32,
+                default_bands[1] as i32,
+                default_bands[0] as i32,
+                0.08,
+                0.08,
+                0.08,
+            )
+            .await
+            .map_err(Status::internal)?;
+
+        let sdk = self.sdk.clone(); // любые 3 полосы по спектру
         let batch_rows = 25usize;
         let mut line_index: u64 = 0;
-        tokio::task::spawn_blocking(move || {
+        tokio::spawn(async move {
             loop {
                 if tx.is_closed() {
                     break;
                 }
                 if is_paused.load(Ordering::Relaxed) {
-                    std::thread::sleep(Duration::from_millis(20));
+                    tokio::time::sleep(Duration::from_millis(20)).await;
                     continue;
                 }
 
@@ -79,7 +96,17 @@ impl SortingService for MyGrpcService {
                     let Some(frame) = camera.next_frame() else {
                         break;
                     };
-                    line_to_rgba(&frame, samples, bands, rgb_bands, 1.0, &mut rgba);
+                    let (_labels, bgr) = match sdk.classify(frame, samples, bands).await {
+                        Ok(res) => res,
+                        Err(e) => {
+                            eprintln!("classify error: {e}");
+                            break;
+                        }
+                    };
+
+                    for px in bgr.chunks_exact(3) {
+                        rgba.extend_from_slice(&[px[2], px[1], px[0], 255]); // B,G,R -> R,G,B,A
+                    }
                     rows += 1;
                 }
                 read_ms += t1.elapsed().as_millis();
@@ -96,7 +123,7 @@ impl SortingService for MyGrpcService {
                 };
 
                 let t2 = std::time::Instant::now();
-                if tx.blocking_send(Ok(msg)).is_err() {
+                if tx.send(Ok(msg)).await.is_err() {
                     break;
                 }
                 send_ms += t2.elapsed().as_millis();
@@ -111,31 +138,5 @@ impl SortingService for MyGrpcService {
             let _ = camera.close();
         });
         Ok(Response::new(ReceiverStream::new(rx)))
-    }
-}
-pub fn line_to_rgba(
-    frame: &[f32],
-    samples: usize,
-    bands: usize,
-    rgb_bands: (usize, usize, usize),
-    max_val: f32,
-    out: &mut Vec<u8>,
-) {
-    if bands == 0 || frame.len() < bands * samples {
-        return;
-    }
-
-    let r_b = rgb_bands.0.min(bands - 1);
-    let g_b = rgb_bands.1.min(bands - 1);
-    let b_b = rgb_bands.2.min(bands - 1);
-    let scale = 255.0 / max_val.max(1e-6);
-
-    let to_u8 = |v: f32| (v * scale).clamp(0.0, 255.0) as u8;
-
-    for s in 0..samples {
-        out.push(to_u8(frame[r_b * samples + s]));
-        out.push(to_u8(frame[g_b * samples + s]));
-        out.push(to_u8(frame[b_b * samples + s]));
-        out.push(255);
     }
 }

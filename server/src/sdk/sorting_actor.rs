@@ -69,10 +69,10 @@ impl SortingHandle {
             .await
             .map_err(|_| "SDK actor dropped reply".to_string())?
     }
-    pub async fn set_camera_wavelengths(&self, wavelengths: Vec<f32>) -> Result<(), String> {
+    pub async fn set_camera_wavelengths(&self, wavelengths: &[f32]) -> Result<(), String> {
         let (reply_tx, reply_rx) = oneshot::channel();
         let cmd = SortingCommand::SetCameraWavelengths {
-            wavelengths: wavelengths,
+            wavelengths: wavelengths.to_vec(),
             reply: reply_tx,
         };
         self.tx.send(cmd).await.map_err(|e| e.to_string())?;

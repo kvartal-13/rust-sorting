@@ -200,7 +200,12 @@ impl FigSpecSdk {
                 samples * bands
             ));
         }
-
+        println!(
+            "classify: frame.len()={}, samples={}, bands={}, ",
+            frame.len(),
+            samples,
+            bands,
+        );
         let code = unsafe {
             (self.fs_classify_frame_bgr)(
                 frame.as_ptr(),
@@ -216,7 +221,7 @@ impl FigSpecSdk {
         if code == 0 {
             Ok(())
         } else {
-            Err(self.last_error())
+            Err(format!("code={code}, err={}", self.last_error()))
         }
     }
 }

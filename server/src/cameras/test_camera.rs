@@ -12,6 +12,15 @@ impl TestCamera {
     pub fn new() -> Self {
         Self { reader: None }
     }
+    pub fn size(&self) -> Result<(usize, usize, &[f32], [usize; 3]), String> {
+        let reader = self.reader.as_ref().ok_or("camera not found").unwrap();
+        return Ok((
+            reader.header.samples,
+            reader.header.bands,
+            &reader.header.wavelengths,
+            reader.header.default_bands.unwrap_or([44, 63, 89]),
+        ));
+    }
 }
 impl Camera for TestCamera {
     fn open(&mut self) -> Result<(), String> {
@@ -31,9 +40,5 @@ impl Camera for TestCamera {
         let mut frame = Vec::new();
         reader.next_frame(&mut frame).ok()?; // если возвращает Result<bool, _> — верни None при false
         Some(frame)
-    }
-    fn size(&self) -> Result<(usize, usize), String> {
-        let reader = self.reader.as_ref().ok_or("camera not found").unwrap();
-        return Ok((reader.header.samples, reader.header.bands));
     }
 }
