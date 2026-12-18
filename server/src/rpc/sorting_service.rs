@@ -65,9 +65,9 @@ impl SortingService for MyGrpcService {
             .map_err(Status::internal)?;
         self.sdk
             .set_display(
-                default_bands[2] as i32,
-                default_bands[1] as i32,
                 default_bands[0] as i32,
+                default_bands[1] as i32,
+                default_bands[2] as i32,
                 0.08,
                 0.08,
                 0.08,

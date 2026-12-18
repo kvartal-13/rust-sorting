@@ -17,13 +17,13 @@ const MODEL_PATH: &str = "test_data/2.0-20261123_121607.fsmodel";
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (sdk_handle, sdk_thread) = spawn_sorting_actor(DLL_PATH.to_string());
-    sdk_handle
-        .load_calibration(
-            WHITE_CALIBRATION_PATH.to_string(),
-            Some(BLACK_CALIBRATION_PATH.to_string()),
-        ) // или None, если чёрного файла нет
-        .await?;
-    println!("Калибровка успешно загружена!");
+    // sdk_handle
+    //     .load_calibration(
+    //         WHITE_CALIBRATION_PATH.to_string(),
+    //         Some(BLACK_CALIBRATION_PATH.to_string()),
+    //     ) // или None, если чёрного файла нет
+    //     .await?;
+    // println!("Калибровка успешно загружена!");
     sdk_handle.load_model(MODEL_PATH.to_string()).await?;
     let service = MyGrpcService::new(sdk_handle.clone());
     let addr: SocketAddr = "127.0.0.1:50051".parse()?;

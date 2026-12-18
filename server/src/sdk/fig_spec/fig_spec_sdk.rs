@@ -1,6 +1,9 @@
 use super::ffi_types::*;
 use libloading::Library;
 use std::ffi::{CString, c_char, c_int};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static MODEL_TMP_ID: AtomicU64 = AtomicU64::new(0);
 
 pub struct FigSpecSdk {
     fs_init: FsSortingInit,
@@ -93,6 +96,28 @@ impl FigSpecSdk {
         unsafe { (self.fs_shutdown)() }
     }
     pub fn load_model(&self, model_path: &str) -> Result<(), String> {
+        let Ok(source) = std::fs::read_to_string(model_path) else {
+            // Let the native loader return its original error for unreadable paths.
+            return self.load_model_file(model_path);
+        };
+        let normalized = normalize_model_json(&source);
+        if normalized == source {
+            return self.load_model_file(model_path);
+        }
+
+        let id = MODEL_TMP_ID.fetch_add(1, Ordering::Relaxed);
+        let tmp_path = std::env::temp_dir().join(format!(
+            "figspec-sorting-model-{}-{id}.fsmodel",
+            std::process::id()
+        ));
+        std::fs::write(&tmp_path, normalized)
+            .map_err(|e| format!("Не удалось записать нормализованную модель: {e}"))?;
+        let tmp_path_str = tmp_path.to_string_lossy().into_owned();
+        let result = self.load_model_file(&tmp_path_str);
+        let _ = std::fs::remove_file(&tmp_path);
+        result
+    }
+    fn load_model_file(&self, model_path: &str) -> Result<(), String> {
         let c_path = CString::new(model_path).map_err(|e| e.to_string())?;
         let mut err_buf = [0u8; 1024];
 
@@ -200,12 +225,7 @@ impl FigSpecSdk {
                 samples * bands
             ));
         }
-        println!(
-            "classify: frame.len()={}, samples={}, bands={}, ",
-            frame.len(),
-            samples,
-            bands,
-        );
+
         let code = unsafe {
             (self.fs_classify_frame_bgr)(
                 frame.as_ptr(),
@@ -237,4 +257,57 @@ fn read_c_string(buf: &[u8]) -> String {
             .to_string_lossy()
             .into_owned()
     }
+}
+
+// DLL ищет ключи модели с точным регистром: "Plss" и PascalCase-поля внутри.
+// Экспортированные модели содержат "plss" и lowerCamelCase-поля, поэтому
+// переименовываем только ключи JSON, не затрагивая строковые значения.
+fn normalize_model_json(json: &str) -> String {
+    let bytes = json.as_bytes();
+    let mut out = String::with_capacity(json.len());
+    let mut copied = 0usize;
+    let mut i = 0usize;
+
+    while i < bytes.len() {
+        if bytes[i] != b'"' {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        i += 1;
+        while i < bytes.len() {
+            match bytes[i] {
+                b'\\' => i = (i + 2).min(bytes.len()),
+                b'"' => {
+                    i += 1;
+                    break;
+                }
+                _ => i += 1,
+            }
+        }
+        let mut after = i;
+        while after < bytes.len() && bytes[after].is_ascii_whitespace() {
+            after += 1;
+        }
+        if after >= bytes.len() || bytes[after] != b':' {
+            continue;
+        }
+
+        let key = &json[start + 1..i - 1];
+        let renamed = match key {
+            "plss" => "Plss",
+            "classid" => "ClassId",
+            "threshold" => "Threshold",
+            "color" => "Color",
+            "selectIndex" => "SelectIndex",
+            _ => continue,
+        };
+        out.push_str(&json[copied..start]);
+        out.push('"');
+        out.push_str(renamed);
+        out.push('"');
+        copied = i;
+    }
+    out.push_str(&json[copied..]);
+    out
 }
