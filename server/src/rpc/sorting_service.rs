@@ -1,4 +1,4 @@
-use crate::cameras::Camera;
+use crate::{cameras::Camera, sdk::sorting_actor::SortingHandle};
 use std::{
     sync::{
         Arc,
@@ -20,9 +20,18 @@ use crate::{
 pub mod pb {
     tonic::include_proto!("sorting.v1");
 }
-#[derive(Default)]
+
 pub struct MyGrpcService {
     paused: Arc<AtomicBool>,
+    sdk: SortingHandle,
+}
+impl MyGrpcService {
+    pub fn new(sdk: SortingHandle) -> Self {
+        Self {
+            paused: Arc::new(AtomicBool::new(false)),
+            sdk,
+        }
+    }
 }
 #[tonic::async_trait]
 impl SortingService for MyGrpcService {

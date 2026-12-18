@@ -9,10 +9,12 @@ use std::net::SocketAddr;
 use tonic::transport::Server;
 use tower_http::cors::{Any, CorsLayer};
 
-use crate::rpc::sorting_service::MyGrpcService;
-
+use crate::{rpc::sorting_service::MyGrpcService, sdk::sorting_actor::spawn_sorting_actor};
+const DLL_PATH: &str = "fig_spec_sdk/no_camera/FigSpec.Sorting.C.dll";
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let (sdk_handle, sdk_thread) = spawn_sorting_actor(DLL_PATH.to_string());
+    let service = MyGrpcService::new(sdk_handle.clone());
     let addr: SocketAddr = "127.0.0.1:50051".parse()?;
     let cors = CorsLayer::new()
         .allow_origin(Any)
@@ -28,9 +30,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .accept_http1(true)
         .layer(cors)
         .layer(tonic_web::GrpcWebLayer::new())
-        .add_service(SortingServiceServer::new(MyGrpcService::default()))
-        .serve(addr)
+        .add_service(SortingServiceServer::new(service))
+        .serve_with_shutdown(addr, async {
+            let _ = tokio::signal::ctrl_c().await;
+        })
         .await?;
-
+    sdk_handle.shutdown().await;
+    let _ = sdk_thread.join();
     Ok(())
 }

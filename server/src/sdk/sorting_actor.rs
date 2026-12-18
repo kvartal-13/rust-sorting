@@ -1,7 +1,7 @@
 use crate::sdk::FigSpecSdk;
 use std::thread;
 use tokio::sync::oneshot;
-const DLL_PATH: &str = "fig_spec_sdk/no_camera/FigSpec.Sorting.C.dll";
+
 enum SortingCommand {
     LoadModel {
         path: String,
@@ -60,9 +60,7 @@ impl SortingHandle {
         self.tx.send(SortingCommand::Shutdown).await;
     }
 }
-pub fn spawn_sorting_actor(
-    dll_path: String,
-) -> Result<(SortingHandle, std::thread::JoinHandle<()>), Box<dyn std::error::Error>> {
+pub fn spawn_sorting_actor(dll_path: String) -> (SortingHandle, std::thread::JoinHandle<()>) {
     let (tx, mut rx) = tokio::sync::mpsc::channel::<SortingCommand>(128);
 
     let join_handle = thread::spawn(move || {
@@ -73,7 +71,7 @@ pub fn spawn_sorting_actor(
             match cmd {
                 SortingCommand::LoadModel { path, reply } => {
                     let res = sdk.load_model(&path).map_err(|e| e.to_string());
-                    reply.send(res);
+                    let _ = reply.send(res);
                 }
                 SortingCommand::Classify {
                     frame,
@@ -96,5 +94,5 @@ pub fn spawn_sorting_actor(
         }
         sdk.shutdown();
     });
-    Ok((SortingHandle { tx }, join_handle))
+    (SortingHandle { tx }, join_handle)
 }
