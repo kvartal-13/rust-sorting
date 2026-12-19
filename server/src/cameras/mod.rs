@@ -6,3 +6,7 @@ pub trait Camera {
     fn next_frame(&mut self) -> Option<Vec<f32>>;
     // fn size(&self) -> Result<(usize, usize), String>;
 }
+
+pub enum ActivCamera {
+    TestCamera,
+}

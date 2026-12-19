@@ -1,4 +1,4 @@
-use crate::{cameras::Camera, sdk::sorting_actor::SortingHandle};
+use crate::{cameras::Camera, state::SharedState};
 use std::{
     sync::{
         Arc,
@@ -23,13 +23,13 @@ pub mod pb {
 
 pub struct MyGrpcService {
     paused: Arc<AtomicBool>,
-    sdk: SortingHandle,
+    app_state: SharedState,
 }
 impl MyGrpcService {
-    pub fn new(sdk: SortingHandle) -> Self {
+    pub fn new(app_state: SharedState) -> Self {
         Self {
             paused: Arc::new(AtomicBool::new(false)),
-            sdk,
+            app_state,
         }
     }
 }
@@ -56,14 +56,15 @@ impl SortingService for MyGrpcService {
         let (tx, rx) = tokio::sync::mpsc::channel(16);
 
         let mut camera = TestCamera::new();
+        let sorter = self.app_state.lock().sorter.clone();
         camera.open().map_err(Status::internal)?;
         let (samples, bands, wavelengths, default_bands) =
             camera.size().map_err(Status::internal)?;
-        self.sdk
+        sorter
             .set_camera_wavelengths(wavelengths)
             .await
             .map_err(Status::internal)?;
-        self.sdk
+        sorter
             .set_display(
                 default_bands[0] as i32,
                 default_bands[1] as i32,
@@ -75,7 +76,6 @@ impl SortingService for MyGrpcService {
             .await
             .map_err(Status::internal)?;
 
-        let sdk = self.sdk.clone(); // любые 3 полосы по спектру
         let batch_rows = 25usize;
         let mut line_index: u64 = 0;
         tokio::spawn(async move {
@@ -96,7 +96,7 @@ impl SortingService for MyGrpcService {
                     let Some(frame) = camera.next_frame() else {
                         break;
                     };
-                    let (_labels, bgr) = match sdk.classify(frame, samples, bands).await {
+                    let (_labels, bgr) = match sorter.classify(frame, samples, bands).await {
                         Ok(res) => res,
                         Err(e) => {
                             eprintln!("classify error: {e}");

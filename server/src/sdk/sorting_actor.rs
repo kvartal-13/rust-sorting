@@ -34,10 +34,10 @@ enum SortingCommand {
     Shutdown,
 }
 #[derive(Clone)]
-pub struct SortingHandle {
+pub struct SdkHandle {
     tx: tokio::sync::mpsc::Sender<SortingCommand>,
 }
-impl SortingHandle {
+impl SdkHandle {
     pub async fn load_model(&self, path: String) -> Result<(), String> {
         let (reply_tx, reply_rx) = oneshot::channel();
         let cmd = SortingCommand::LoadModel {
@@ -134,7 +134,7 @@ impl SortingHandle {
         self.tx.send(SortingCommand::Shutdown).await;
     }
 }
-pub fn spawn_sorting_actor(dll_path: String) -> (SortingHandle, std::thread::JoinHandle<()>) {
+pub fn spawn_sorting_actor(dll_path: String) -> (SdkHandle, std::thread::JoinHandle<()>) {
     let (tx, mut rx) = tokio::sync::mpsc::channel::<SortingCommand>(128);
 
     let join_handle = thread::spawn(move || {
@@ -193,5 +193,5 @@ pub fn spawn_sorting_actor(dll_path: String) -> (SortingHandle, std::thread::Joi
         }
         sdk.shutdown();
     });
-    (SortingHandle { tx }, join_handle)
+    (SdkHandle { tx }, join_handle)
 }

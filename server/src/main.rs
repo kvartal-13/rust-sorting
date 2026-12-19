@@ -2,14 +2,20 @@ mod cameras;
 mod envi;
 mod rpc;
 mod sdk;
-
+mod sorting;
 use http::HeaderName;
-use rpc::sorting_service::pb::sorting_service_server::SortingServiceServer;
-use std::net::SocketAddr;
+use parking_lot::Mutex;
+mod state;
+use crate::{
+    rpc::sorting_service::{MyGrpcService, pb::sorting_service_server::SortingServiceServer},
+    sorting::FigSpecSorter,
+    state::AppState,
+};
+use std::{net::SocketAddr, sync::Arc};
 use tonic::transport::Server;
 use tower_http::cors::{Any, CorsLayer};
 
-use crate::{rpc::sorting_service::MyGrpcService, sdk::sorting_actor::spawn_sorting_actor};
+use crate::sdk::sorting_actor::spawn_sorting_actor;
 const DLL_PATH: &str = "fig_spec_sdk/no_camera/FigSpec.Sorting.C.dll";
 const WHITE_CALIBRATION_PATH: &str = "test_data/Temp.figspecwhite";
 const BLACK_CALIBRATION_PATH: &str = "test_data/Temp.figspecblack";
@@ -17,15 +23,14 @@ const MODEL_PATH: &str = "test_data/2.0-20261123_121607.fsmodel";
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (sdk_handle, sdk_thread) = spawn_sorting_actor(DLL_PATH.to_string());
-    // sdk_handle
-    //     .load_calibration(
-    //         WHITE_CALIBRATION_PATH.to_string(),
-    //         Some(BLACK_CALIBRATION_PATH.to_string()),
-    //     ) // или None, если чёрного файла нет
-    //     .await?;
-    // println!("Калибровка успешно загружена!");
+    let sorter = FigSpecSorter::new(sdk_handle.clone());
+    let state = Arc::new(Mutex::new(AppState {
+        sorter: Arc::new(sorter),
+        active_camera: None,
+    }));
     sdk_handle.load_model(MODEL_PATH.to_string()).await?;
-    let service = MyGrpcService::new(sdk_handle.clone());
+
+    let service = MyGrpcService::new(state);
     let addr: SocketAddr = "127.0.0.1:50051".parse()?;
     let cors = CorsLayer::new()
         .allow_origin(Any)

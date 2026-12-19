@@ -12,6 +12,7 @@ tokio = { version = "1", features = ["full"] }
 tokio-stream = "0.1"
 tower-http = { version = "0.6", features = ["cors"] }
 http = "1"
+parking_lot = "0.13.0"
 
 [build-dependencies]
 tonic-build = "0.12"
