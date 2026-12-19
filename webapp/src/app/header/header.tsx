@@ -2,7 +2,7 @@ import { Separator } from "@base-ui/react";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
-import { Brand } from "@/widgets";
+import { Brand, CameraButton } from "@/widgets";
 export const Header = ({ className, ...props }: ComponentProps<"div">) => {
   return (
     <div
@@ -17,6 +17,7 @@ export const Header = ({ className, ...props }: ComponentProps<"div">) => {
         orientation="vertical"
         className="h-1/2 w-px bg-border shrink-0"
       />
+      <CameraButton />
     </div>
   );
 };
