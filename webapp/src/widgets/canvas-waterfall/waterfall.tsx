@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 
 import { grpc } from "../../lib/grps";
 
+import { ViewportCorners } from "./components";
 import { pushStrip } from "./utils";
 const WIDTH = 640; // samples из .hdr
 const HEIGHT = 600; // высота видимой ленты
@@ -25,38 +26,38 @@ export const WaterFall = () => {
   };
 
   return (
-    <div style={{ padding: 20, fontFamily: "sans-serif" }}>
-      <div
-        style={{
-          marginBottom: 12,
-          display: "flex",
-          gap: 12,
-          alignItems: "center",
-        }}
-      >
-        <span>
-          WS: <b>{status}</b>
-        </span>
-        <button
-          onClick={() => {
-            if (canvasRef.current == null) return;
-            void start(canvasRef.current);
-          }}
-        >
-          Кинуть тестовую полосу
-        </button>
-      </div>
-
+    // <div style={{ padding: 20, fontFamily: "sans-serif" }}>
+    //   <div
+    //     style={{
+    //       marginBottom: 12,
+    //       display: "flex",
+    //       gap: 12,
+    //       alignItems: "center",
+    //     }}
+    //   >
+    //     <span>
+    //       WS: <b>{status}</b>
+    //     </span>
+    //     <button
+    //       onClick={() => {
+    //         if (canvasRef.current == null) return;
+    //         void start(canvasRef.current);
+    //       }}
+    //     >
+    //       Кинуть тестовую полосу
+    //     </button>
+    //   </div>
+    <div className="bg-viewport-grid relative h-full w-full overflow-hidden border border-zinc-800">
+      <ViewportCorners />
       <canvas
         ref={canvasRef}
         width={WIDTH}
         height={HEIGHT}
-        style={{
-          border: "1px solid #444",
-          background: "#000",
-          display: "block",
-        }}
+        className="block h-full w-full"
       />
     </div>
   );
+  {
+    /* </div> */
+  }
 };
