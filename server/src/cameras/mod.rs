@@ -9,4 +9,5 @@ pub trait Camera {
 
 pub enum ActivCamera {
     TestCamera,
+    FigSpecCamera,
 }

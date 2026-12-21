@@ -31,6 +31,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let state = Arc::new(Mutex::new(AppState {
         sorter: Arc::new(sorter),
         active_camera: None,
+        fig_spec_camera_sdk: Some(sdk_handle.clone()),
         camera_settings,
     }));
     sdk_handle.load_model(MODEL_PATH.to_string()).await?;

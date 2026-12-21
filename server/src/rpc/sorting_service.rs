@@ -1,4 +1,8 @@
-use crate::{cameras::Camera, state::SharedState};
+use crate::{
+    cameras::{Camera, fig_spec_camera::FigSpecCamera},
+    rpc::sorting_service::pb::{ListCamerasRequest, ListCamerasResponse},
+    state::SharedState,
+};
 use std::{
     sync::{
         Arc,
@@ -36,14 +40,6 @@ impl MyGrpcService {
 #[tonic::async_trait]
 impl SortingService for MyGrpcService {
     type StreamFramesStream = ReceiverStream<Result<StreamFramesResponse, Status>>;
-    async fn set_paused(
-        &self,
-        request: Request<SetPausedRequest>,
-    ) -> Result<Response<SetPausedResponse>, Status> {
-        self.paused
-            .store(request.into_inner().paused, Ordering::Relaxed);
-        Ok(Response::new(SetPausedResponse {}))
-    }
     async fn stream_frames(
         &self,
         _request: Request<StreamFramesRequest>,
@@ -138,5 +134,32 @@ impl SortingService for MyGrpcService {
             let _ = camera.close();
         });
         Ok(Response::new(ReceiverStream::new(rx)))
+    }
+    async fn set_paused(
+        &self,
+        request: Request<SetPausedRequest>,
+    ) -> Result<Response<SetPausedResponse>, Status> {
+        self.paused
+            .store(request.into_inner().paused, Ordering::Relaxed);
+        Ok(Response::new(SetPausedResponse {}))
+    }
+    async fn list_cameras(
+        &self,
+        _request: Request<ListCamerasRequest>,
+    ) -> Result<Response<ListCamerasResponse>, Status> {
+        let mut cameras = Vec::new();
+        let sdk = self.app_state.lock().fig_spec_camera_sdk.clone();
+        if let Some(sdk) = sdk {
+            let real_cameras = FigSpecCamera::list_cameras(&sdk)
+                .await
+                .map_err(Status::internal)?;
+            for cam in real_cameras {
+                cameras.push(format!("figspec:{cam}"))
+            }
+        }
+        if TestCamera::is_available() {
+            cameras.push("test:test".to_string());
+        }
+        Ok(Response::new(ListCamerasResponse { cameras }))
     }
 }

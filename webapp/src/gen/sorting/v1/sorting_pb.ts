@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file sorting/v1/sorting.proto.
  */
 export const file_sorting_v1_sorting: GenFile = /*@__PURE__*/
-  fileDesc("Chhzb3J0aW5nL3YxL3NvcnRpbmcucHJvdG8SCnNvcnRpbmcudjEiEwoRU2V0UGF1c2VkUmVzcG9uc2UiPQoTU3RyZWFtRnJhbWVzUmVxdWVzdBISCgpiYXRjaF9yb3dzGAEgASgNEhIKCnRhcmdldF9mcHMYAiABKA0iIgoQU2V0UGF1c2VkUmVxdWVzdBIOCgZwYXVzZWQYASABKAgiVQoUU3RyZWFtRnJhbWVzUmVzcG9uc2USDQoFd2lkdGgYASABKA0SDAoEcm93cxgCIAEoDRISCgpsaW5lX2luZGV4GAMgASgEEgwKBHJnYmEYBCABKAwyrwEKDlNvcnRpbmdTZXJ2aWNlElMKDFN0cmVhbUZyYW1lcxIfLnNvcnRpbmcudjEuU3RyZWFtRnJhbWVzUmVxdWVzdBogLnNvcnRpbmcudjEuU3RyZWFtRnJhbWVzUmVzcG9uc2UwARJICglTZXRQYXVzZWQSHC5zb3J0aW5nLnYxLlNldFBhdXNlZFJlcXVlc3QaHS5zb3J0aW5nLnYxLlNldFBhdXNlZFJlc3BvbnNlYgZwcm90bzM");
+  fileDesc("Chhzb3J0aW5nL3YxL3NvcnRpbmcucHJvdG8SCnNvcnRpbmcudjEiEwoRU2V0UGF1c2VkUmVzcG9uc2UiPQoTU3RyZWFtRnJhbWVzUmVxdWVzdBISCgpiYXRjaF9yb3dzGAEgASgNEhIKCnRhcmdldF9mcHMYAiABKA0iIgoQU2V0UGF1c2VkUmVxdWVzdBIOCgZwYXVzZWQYASABKAgiVQoUU3RyZWFtRnJhbWVzUmVzcG9uc2USDQoFd2lkdGgYASABKA0SDAoEcm93cxgCIAEoDRISCgpsaW5lX2luZGV4GAMgASgEEgwKBHJnYmEYBCABKAwiFAoSTGlzdENhbWVyYXNSZXF1ZXN0IiYKE0xpc3RDYW1lcmFzUmVzcG9uc2USDwoHY2FtZXJhcxgBIAMoCTL/AQoOU29ydGluZ1NlcnZpY2USUwoMU3RyZWFtRnJhbWVzEh8uc29ydGluZy52MS5TdHJlYW1GcmFtZXNSZXF1ZXN0GiAuc29ydGluZy52MS5TdHJlYW1GcmFtZXNSZXNwb25zZTABEkgKCVNldFBhdXNlZBIcLnNvcnRpbmcudjEuU2V0UGF1c2VkUmVxdWVzdBodLnNvcnRpbmcudjEuU2V0UGF1c2VkUmVzcG9uc2USTgoLTGlzdENhbWVyYXMSHi5zb3J0aW5nLnYxLkxpc3RDYW1lcmFzUmVxdWVzdBofLnNvcnRpbmcudjEuTGlzdENhbWVyYXNSZXNwb25zZWIGcHJvdG8z");
 
 /**
  * @generated from message sorting.v1.SetPausedResponse
@@ -97,6 +97,36 @@ export const StreamFramesResponseSchema: GenMessage<StreamFramesResponse> = /*@_
   messageDesc(file_sorting_v1_sorting, 3);
 
 /**
+ * @generated from message sorting.v1.ListCamerasRequest
+ */
+export type ListCamerasRequest = Message<"sorting.v1.ListCamerasRequest"> & {
+};
+
+/**
+ * Describes the message sorting.v1.ListCamerasRequest.
+ * Use `create(ListCamerasRequestSchema)` to create a new message.
+ */
+export const ListCamerasRequestSchema: GenMessage<ListCamerasRequest> = /*@__PURE__*/
+  messageDesc(file_sorting_v1_sorting, 4);
+
+/**
+ * @generated from message sorting.v1.ListCamerasResponse
+ */
+export type ListCamerasResponse = Message<"sorting.v1.ListCamerasResponse"> & {
+  /**
+   * @generated from field: repeated string cameras = 1;
+   */
+  cameras: string[];
+};
+
+/**
+ * Describes the message sorting.v1.ListCamerasResponse.
+ * Use `create(ListCamerasResponseSchema)` to create a new message.
+ */
+export const ListCamerasResponseSchema: GenMessage<ListCamerasResponse> = /*@__PURE__*/
+  messageDesc(file_sorting_v1_sorting, 5);
+
+/**
  * @generated from service sorting.v1.SortingService
  */
 export const SortingService: GenService<{
@@ -115,6 +145,14 @@ export const SortingService: GenService<{
     methodKind: "unary";
     input: typeof SetPausedRequestSchema;
     output: typeof SetPausedResponseSchema;
+  },
+  /**
+   * @generated from rpc sorting.v1.SortingService.ListCameras
+   */
+  listCameras: {
+    methodKind: "unary";
+    input: typeof ListCamerasRequestSchema;
+    output: typeof ListCamerasResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_sorting_v1_sorting, 0);

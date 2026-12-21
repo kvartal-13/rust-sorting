@@ -2,11 +2,15 @@ use std::sync::Arc;
 
 use parking_lot::Mutex;
 
-use crate::{camera_settings::CameraSettings, cameras::ActivCamera, sorting::Sorter};
+use crate::{
+    camera_settings::CameraSettings, cameras::ActivCamera, sdk::sorting_actor::SdkHandle,
+    sorting::Sorter,
+};
 
 pub struct AppState {
     pub sorter: Arc<dyn Sorter + Send + Sync>,
     pub active_camera: Option<ActivCamera>,
+    pub fig_spec_camera_sdk: Option<SdkHandle>,
     pub camera_settings: CameraSettings,
 }
 
