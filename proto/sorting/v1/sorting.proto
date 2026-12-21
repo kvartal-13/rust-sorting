@@ -6,6 +6,7 @@ service SortingService {
   rpc StreamFrames (StreamFramesRequest) returns (stream StreamFramesResponse);
   rpc SetPaused (SetPausedRequest) returns (SetPausedResponse);
   rpc ListCameras (ListCamerasRequest) returns (ListCamerasResponse);
+  rpc OpenCamera (OpenCameraRequest) returns (OpenCameraResponse);
 }
 
 message SetPausedResponse {}
@@ -30,3 +31,8 @@ message ListCamerasRequest {}
 message ListCamerasResponse {
   repeated string cameras = 1;
 }
+
+message OpenCameraRequest {
+  string camera_name = 1;
+}
+message OpenCameraResponse {}

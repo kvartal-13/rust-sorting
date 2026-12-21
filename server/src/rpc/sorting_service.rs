@@ -1,6 +1,8 @@
 use crate::{
-    cameras::{Camera, fig_spec_camera::FigSpecCamera},
-    rpc::sorting_service::pb::{ListCamerasRequest, ListCamerasResponse},
+    cameras::{ActiveCamera, Camera, fig_spec_camera::FigSpecCamera},
+    rpc::sorting_service::pb::{
+        ListCamerasRequest, ListCamerasResponse, OpenCameraRequest, OpenCameraResponse,
+    },
     state::SharedState,
 };
 use std::{
@@ -51,11 +53,16 @@ impl SortingService for MyGrpcService {
         let is_paused = Arc::clone(&self.paused);
         let (tx, rx) = tokio::sync::mpsc::channel(16);
 
-        let mut camera = TestCamera::new();
+        let mut camera = {
+            let mut state = self.app_state.lock();
+            state
+                .active_camera
+                .take()
+                .ok_or_else(|| Status::failed_precondition("Camera is not opened"))?
+        };
         let sorter = self.app_state.lock().sorter.clone();
-        camera.open().map_err(Status::internal)?;
-        let (samples, bands, _wavelengths, _default_bands) =
-            camera.size().map_err(Status::internal)?;
+
+        let (samples, bands) = camera.size().map_err(Status::internal)?;
         // sorter
         //     .set_camera_wavelengths(wavelengths)
         //     .await
@@ -161,5 +168,34 @@ impl SortingService for MyGrpcService {
             cameras.push("test:test".to_string());
         }
         Ok(Response::new(ListCamerasResponse { cameras }))
+    }
+    async fn open_camera(
+        &self,
+        request: Request<OpenCameraRequest>,
+    ) -> Result<Response<OpenCameraResponse>, Status> {
+        let camera_name = request.into_inner().camera_name;
+        match camera_name.split_once(':') {
+            Some(("test", _serial)) => {
+                let mut camera = TestCamera::new();
+                camera.open().map_err(Status::internal)?;
+                self.app_state.lock().active_camera = Some(ActiveCamera::new(Box::new(camera)));
+                Ok(Response::new(OpenCameraResponse {}))
+            }
+            Some(("figspec", serial)) => {
+                let sdk = self
+                    .app_state
+                    .lock()
+                    .fig_spec_camera_sdk
+                    .clone()
+                    .ok_or_else(|| Status::failed_precondition("SDK is not available"))?;
+                let mut camera = FigSpecCamera::new(sdk, serial.to_string());
+                camera.open().map_err(Status::internal)?;
+                self.app_state.lock().active_camera = Some(ActiveCamera::new(Box::new(camera)));
+                Ok(Response::new(OpenCameraResponse {}))
+            }
+            _ => Err(Status::invalid_argument(format!(
+                "Unknown camera: {camera_name}"
+            ))),
+        }
     }
 }
