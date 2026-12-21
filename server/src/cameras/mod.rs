@@ -1,5 +1,5 @@
+pub mod fig_spec_camera;
 pub mod test_camera;
-
 pub trait Camera {
     fn open(&mut self) -> Result<(), String>;
     fn close(&mut self) -> Result<(), String>;

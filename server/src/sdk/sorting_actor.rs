@@ -7,6 +7,9 @@ enum SortingCommand {
         path: String,
         reply: oneshot::Sender<Result<(), String>>,
     },
+    ListCameras {
+        reply: oneshot::Sender<Result<Vec<String>, String>>,
+    },
     LoadCalibration {
         white_calib_path: String,
         black_calib_path: Option<String>,
@@ -44,9 +47,16 @@ impl SdkHandle {
             path,
             reply: reply_tx,
         };
-        if self.tx.send(cmd).await.is_err() {
-            return Err("SDK actor stopped".to_string());
-        }
+        self.tx.send(cmd).await.map_err(|msg| msg.to_string())?;
+        reply_rx
+            .await
+            .map_err(|_| "SDK actor dropped reply".to_string())?
+    }
+    pub async fn list_cameras(&self) -> Result<Vec<String>, String> {
+        let (reply_tx, reply_rx) = oneshot::channel();
+        let cmd = SortingCommand::ListCameras { reply: reply_tx };
+
+        self.tx.send(cmd).await.map_err(|msg| msg.to_string())?;
         reply_rx
             .await
             .map_err(|_| "SDK actor dropped reply".to_string())?
@@ -145,6 +155,10 @@ pub fn spawn_sorting_actor(dll_path: String) -> (SdkHandle, std::thread::JoinHan
             match cmd {
                 SortingCommand::LoadModel { path, reply } => {
                     let res = sdk.load_model(&path).map_err(|e| e.to_string());
+                    let _ = reply.send(res);
+                }
+                SortingCommand::ListCameras { reply } => {
+                    let res = sdk.list_cameras("");
                     let _ = reply.send(res);
                 }
                 SortingCommand::LoadCalibration {

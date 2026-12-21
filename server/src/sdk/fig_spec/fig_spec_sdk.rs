@@ -10,12 +10,14 @@ pub struct FigSpecSdk {
     fs_shutdown: FsSortingShutdown,
     fs_version: FsSortingVersion,
     fs_last_error: FsSortingLastError,
-    fs_camera_available: FsSortingCameraAvailable,
+    fs_camera_available: FsCameraAvailable,
     fs_load_model: FsSortingLoadModel,
     fs_load_calibration: FsSortingLoadCalibration,
     fs_set_camera_wavelengths: FsSortingSetCameraWavelengths,
     fs_set_display: FsSortingSetDisplay,
     fs_classify_frame_bgr: FsSortingClassifyFrameBgr,
+    fs_camera_search: FsCameraSearch,
+    fs_camera_serial_number: FsCameraSerialNumber,
     _lib: Library,
 }
 impl FigSpecSdk {
@@ -38,6 +40,8 @@ impl FigSpecSdk {
             fs_set_camera_wavelengths,
             fs_set_display,
             fs_classify_frame_bgr,
+            fs_camera_search,
+            fs_camera_serial_number,
         ) = unsafe {
             (
                 *lib.get::<FsSortingInit>(c"fs_sorting_init")?,
@@ -50,6 +54,8 @@ impl FigSpecSdk {
                 *lib.get(c"fs_sorting_set_camera_wavelengths")?,
                 *lib.get(c"fs_sorting_set_display")?,
                 *lib.get(c"fs_sorting_classify_frame_bgr")?,
+                *lib.get(c"fs_sorting_camera_search")?,
+                *lib.get(c"fs_sorting_camera_serial_number")?,
             )
         };
         Ok(FigSpecSdk {
@@ -63,6 +69,8 @@ impl FigSpecSdk {
             fs_set_camera_wavelengths,
             fs_set_display,
             fs_classify_frame_bgr,
+            fs_camera_search,
+            fs_camera_serial_number,
             _lib: lib,
         })
     }
@@ -243,6 +251,36 @@ impl FigSpecSdk {
         } else {
             Err(format!("code={code}, err={}", self.last_error()))
         }
+    }
+    pub fn list_cameras(&self, inf_dir: &str) -> Result<Vec<String>, String> {
+        if !self.camera_available() {
+            return Ok(Vec::new());
+        }
+        let inf_dir_c = CString::new(inf_dir).map_err(|e| e.to_string())?;
+        let mut err_buf = [0u8; 1024];
+        let cameras = unsafe {
+            (self.fs_camera_search)(
+                inf_dir_c.as_ptr(),
+                err_buf.as_mut_ptr() as *mut c_char,
+                err_buf.len() as c_int,
+            )
+        };
+        if cameras < 0 {
+            return Err(read_c_string(&err_buf));
+        }
+        let mut cameras_serials: Vec<String> = Vec::new();
+        for index in 0..cameras {
+            let mut buf = [0u8; 256];
+            unsafe {
+                (self.fs_camera_serial_number)(
+                    index,
+                    buf.as_mut_ptr() as *mut c_char,
+                    buf.len() as c_int,
+                )
+            };
+            cameras_serials.push(read_c_string(&buf));
+        }
+        Ok(cameras_serials)
     }
 }
 impl Drop for FigSpecSdk {

@@ -3,7 +3,7 @@ pub(super) type FsSortingInit = unsafe extern "C" fn() -> c_int;
 pub(super) type FsSortingShutdown = unsafe extern "C" fn();
 pub(super) type FsSortingVersion = unsafe extern "C" fn(*mut c_char, c_int) -> c_int;
 pub(super) type FsSortingLastError = unsafe extern "C" fn(*mut c_char, c_int) -> c_int;
-pub(super) type FsSortingCameraAvailable = unsafe extern "C" fn() -> c_int;
+pub(super) type FsCameraAvailable = unsafe extern "C" fn() -> c_int;
 pub(super) type FsSortingLoadModel =
     unsafe extern "C" fn(*const c_char, *mut c_char, c_int) -> c_int;
 pub(super) type FsSortingLoadCalibration =
@@ -21,3 +21,5 @@ pub(super) type FsSortingClassifyFrameBgr = unsafe extern "C" fn(
     *mut u8,    // out_bgr (выходная картинка B, G, R)
     c_int,      // bgr_cap
 ) -> c_int;
+pub(super) type FsCameraSearch = unsafe extern "C" fn(*const c_char, *mut c_char, c_int) -> c_int;
+pub(super) type FsCameraSerialNumber = unsafe extern "C" fn(c_int, *mut c_char, c_int) -> c_int;

@@ -1,3 +1,4 @@
+mod camera_settings;
 mod cameras;
 mod envi;
 mod rpc;
@@ -7,6 +8,7 @@ use http::HeaderName;
 use parking_lot::Mutex;
 mod state;
 use crate::{
+    camera_settings::CameraSettings,
     rpc::sorting_service::{MyGrpcService, pb::sorting_service_server::SortingServiceServer},
     sorting::FigSpecSorter,
     state::AppState,
@@ -20,13 +22,16 @@ const DLL_PATH: &str = "fig_spec_sdk/no_camera/FigSpec.Sorting.C.dll";
 const WHITE_CALIBRATION_PATH: &str = "test_data/Temp.figspecwhite";
 const BLACK_CALIBRATION_PATH: &str = "test_data/Temp.figspecblack";
 const MODEL_PATH: &str = "test_data/2.0-20261123_121607.fsmodel";
+const CAMERA_SETTINGS_PATH: &str = "./";
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (sdk_handle, sdk_thread) = spawn_sorting_actor(DLL_PATH.to_string());
     let sorter = FigSpecSorter::new(sdk_handle.clone());
+    let camera_settings = CameraSettings::load(CAMERA_SETTINGS_PATH.to_string())?;
     let state = Arc::new(Mutex::new(AppState {
         sorter: Arc::new(sorter),
         active_camera: None,
+        camera_settings,
     }));
     sdk_handle.load_model(MODEL_PATH.to_string()).await?;
 

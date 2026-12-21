@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use crate::envi::EnviSpeReader;
 
 use super::Camera;
@@ -21,11 +23,14 @@ impl TestCamera {
             reader.header.default_bands.unwrap_or([44, 63, 89]),
         ));
     }
+    pub fn is_available() -> bool {
+        Path::new(HDR_PATH).is_file() && Path::new(SPE_PATH).is_file()
+    }
 }
 impl Camera for TestCamera {
     fn open(&mut self) -> Result<(), String> {
         let envi_reader = EnviSpeReader::open(HDR_PATH, SPE_PATH)
-            .map_err(|e| format!("ошибка чтения hdr: {e}"))?;
+            .map_err(|e| format!("Hdr reading error: {e}"))?;
         self.reader = Some(envi_reader);
 
         Ok(())
