@@ -13,21 +13,23 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { SortingService } from "@/gen/sorting/v1/sorting_pb";
-import { AppStore } from "@/lib/stores";
+import { useAppStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 
 export const CameraConnect = () => {
-  const { connectCamera, setConnectCamera } = AppStore((state) => state);
-  const [selectedCamera, setSelectedCamera] = useState("");
+  const { setConnected, activeModal, closeModal} = useAppStore((state) => state);
+  const [selectedCamName, setSelectedCamName] = useState('')
   const { data, refetch } = useQuery(SortingService.method.listCameras);
   const openCamera = useMutation(SortingService.method.openCamera);
   const handleConnect = () => {
-    if (selectedCamera === "") return;
-    openCamera.mutate({ cameraName: selectedCamera });
+    if (selectedCamName === "") return;
+    openCamera.mutate({ cameraName:selectedCamName});
+    setConnected(selectedCamName)
+    closeModal()
   };
   if (!data) return null;
   return (
-    <Dialog open={connectCamera} onOpenChange={setConnectCamera}>
+    <Dialog open={activeModal==='connect-camera'} onOpenChange={closeModal}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Connect Camera</DialogTitle>
@@ -36,23 +38,22 @@ export const CameraConnect = () => {
         {data.cameras.map((camera) => (
           <CameraVatiant
             key={camera}
-            isSelected={selectedCamera === camera}
+            isSelected={selectedCamName === camera}
             cameraName={camera}
             onClick={() => {
-              setSelectedCamera(camera);
+              setSelectedCamName(camera);
             }}
           />
         ))}
         <div className="flex justify-between">
           <Button variant="outline" onClick={() => void refetch()}>
-            {" "}
             <RefreshCw />
             Refresh list
           </Button>
           <Button
             variant="default"
             className={cn(
-              selectedCamera !== "" &&
+              selectedCamName!== "" &&
                 "bg-emerald-400 text-zinc-950 hover:bg-emerald-300",
             )}
             onClick={handleConnect}

@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { grpc } from "../../lib/grps";
 
 import { ConnectCameraBlock, ViewportCorners } from "./components";
 import { pushStrip } from "./utils";
 
-import { AppStore } from "@/lib/stores";
+import {  useAppStore } from "@/lib/stores";
 const WIDTH = 640; // samples из .hdr
 const HEIGHT = 600; // высота видимой ленты
 const BATCH_ROWS = 25;
 export const WaterFall = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const { isStreaming } = AppStore((state) => state);
-  const [status, setStatus] = useState("disconnected");
+  const {system} = useAppStore((state) => state);
   const start = async (canvas: HTMLCanvasElement) => {
     for await (const frame of grpc.streamFrames({
       batchRows: 25,
@@ -28,10 +27,10 @@ export const WaterFall = () => {
     }
   };
   useEffect(() => {
-    if (isStreaming && canvasRef.current) {
+    if (system.status==='previewing' && canvasRef.current) {
       void start(canvasRef.current);
     }
-  }, [isStreaming]);
+  }, [system.status]);
 
   return (
     // <div style={{ padding: 20, fontFamily: "sans-serif" }}>

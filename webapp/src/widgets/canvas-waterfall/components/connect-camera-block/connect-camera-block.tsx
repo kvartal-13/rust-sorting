@@ -2,10 +2,10 @@ import { ChevronRight, Plug } from "lucide-react";
 
 import Camera from "@/assets/camera.svg?react";
 import { Button } from "@/components/ui/button";
-import { AppStore } from "@/lib/stores";
+import { useAppStore } from "@/lib/stores";
 export const ConnectCameraBlock = () => {
-  const { setConnectCamera } = AppStore((state) => state);
-
+  const {openModal,system } = useAppStore((state) => state);
+  if (system.status !== 'disconnected') return null
   return (
     <div className="w-[32.593dvh] h-[26.296dvh] flex flex-col items-center justify-between text-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
       <Camera className="w-[12.7778dvh] h-[10.37dvh]" />
@@ -16,7 +16,7 @@ export const ConnectCameraBlock = () => {
       <Button
         variant="outline"
         onClick={() => {
-          setConnectCamera(true);
+          openModal('connect-camera');
         }}
         className="text-emerald-400"
       >
