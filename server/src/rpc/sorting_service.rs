@@ -58,23 +58,23 @@ impl SortingService for MyGrpcService {
         let mut camera = TestCamera::new();
         let sorter = self.app_state.lock().sorter.clone();
         camera.open().map_err(Status::internal)?;
-        let (samples, bands, wavelengths, default_bands) =
+        let (samples, bands, _wavelengths, _default_bands) =
             camera.size().map_err(Status::internal)?;
-        sorter
-            .set_camera_wavelengths(wavelengths)
-            .await
-            .map_err(Status::internal)?;
-        sorter
-            .set_display(
-                default_bands[0] as i32,
-                default_bands[1] as i32,
-                default_bands[2] as i32,
-                0.08,
-                0.08,
-                0.08,
-            )
-            .await
-            .map_err(Status::internal)?;
+        // sorter
+        //     .set_camera_wavelengths(wavelengths)
+        //     .await
+        //     .map_err(Status::internal)?;
+        // sorter
+        //     .set_display(
+        //         default_bands[0] as i32,
+        //         default_bands[1] as i32,
+        //         default_bands[2] as i32,
+        //         0.08,
+        //         0.08,
+        //         0.08,
+        //     )
+        //     .await
+        //     .map_err(Status::internal)?;
 
         let batch_rows = 25usize;
         let mut line_index: u64 = 0;
