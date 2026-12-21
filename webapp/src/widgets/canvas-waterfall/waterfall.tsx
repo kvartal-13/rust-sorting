@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { grpc } from "../../lib/grps";
 
-import { ViewportCorners } from "./components";
+import { ConnectCameraBlock, ViewportCorners } from "./components";
 import { pushStrip } from "./utils";
 
 import { AppStore } from "@/lib/stores";
@@ -57,6 +57,7 @@ export const WaterFall = () => {
     //   </div>
     <div className="bg-viewport-grid relative h-full w-full overflow-hidden border border-zinc-800">
       <ViewportCorners />
+      <ConnectCameraBlock />
       <canvas
         ref={canvasRef}
         width={WIDTH}

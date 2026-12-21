@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file sorting/v1/sorting.proto.
  */
 export const file_sorting_v1_sorting: GenFile = /*@__PURE__*/
-  fileDesc("Chhzb3J0aW5nL3YxL3NvcnRpbmcucHJvdG8SCnNvcnRpbmcudjEiEwoRU2V0UGF1c2VkUmVzcG9uc2UiPQoTU3RyZWFtRnJhbWVzUmVxdWVzdBISCgpiYXRjaF9yb3dzGAEgASgNEhIKCnRhcmdldF9mcHMYAiABKA0iIgoQU2V0UGF1c2VkUmVxdWVzdBIOCgZwYXVzZWQYASABKAgiVQoUU3RyZWFtRnJhbWVzUmVzcG9uc2USDQoFd2lkdGgYASABKA0SDAoEcm93cxgCIAEoDRISCgpsaW5lX2luZGV4GAMgASgEEgwKBHJnYmEYBCABKAwiFAoSTGlzdENhbWVyYXNSZXF1ZXN0IiYKE0xpc3RDYW1lcmFzUmVzcG9uc2USDwoHY2FtZXJhcxgBIAMoCTL/AQoOU29ydGluZ1NlcnZpY2USUwoMU3RyZWFtRnJhbWVzEh8uc29ydGluZy52MS5TdHJlYW1GcmFtZXNSZXF1ZXN0GiAuc29ydGluZy52MS5TdHJlYW1GcmFtZXNSZXNwb25zZTABEkgKCVNldFBhdXNlZBIcLnNvcnRpbmcudjEuU2V0UGF1c2VkUmVxdWVzdBodLnNvcnRpbmcudjEuU2V0UGF1c2VkUmVzcG9uc2USTgoLTGlzdENhbWVyYXMSHi5zb3J0aW5nLnYxLkxpc3RDYW1lcmFzUmVxdWVzdBofLnNvcnRpbmcudjEuTGlzdENhbWVyYXNSZXNwb25zZWIGcHJvdG8z");
+  fileDesc("Chhzb3J0aW5nL3YxL3NvcnRpbmcucHJvdG8SCnNvcnRpbmcudjEiEwoRU2V0UGF1c2VkUmVzcG9uc2UiPQoTU3RyZWFtRnJhbWVzUmVxdWVzdBISCgpiYXRjaF9yb3dzGAEgASgNEhIKCnRhcmdldF9mcHMYAiABKA0iIgoQU2V0UGF1c2VkUmVxdWVzdBIOCgZwYXVzZWQYASABKAgiVQoUU3RyZWFtRnJhbWVzUmVzcG9uc2USDQoFd2lkdGgYASABKA0SDAoEcm93cxgCIAEoDRISCgpsaW5lX2luZGV4GAMgASgEEgwKBHJnYmEYBCABKAwiFAoSTGlzdENhbWVyYXNSZXF1ZXN0IiYKE0xpc3RDYW1lcmFzUmVzcG9uc2USDwoHY2FtZXJhcxgBIAMoCSIoChFPcGVuQ2FtZXJhUmVxdWVzdBITCgtjYW1lcmFfbmFtZRgBIAEoCSIUChJPcGVuQ2FtZXJhUmVzcG9uc2UyzAIKDlNvcnRpbmdTZXJ2aWNlElMKDFN0cmVhbUZyYW1lcxIfLnNvcnRpbmcudjEuU3RyZWFtRnJhbWVzUmVxdWVzdBogLnNvcnRpbmcudjEuU3RyZWFtRnJhbWVzUmVzcG9uc2UwARJICglTZXRQYXVzZWQSHC5zb3J0aW5nLnYxLlNldFBhdXNlZFJlcXVlc3QaHS5zb3J0aW5nLnYxLlNldFBhdXNlZFJlc3BvbnNlEk4KC0xpc3RDYW1lcmFzEh4uc29ydGluZy52MS5MaXN0Q2FtZXJhc1JlcXVlc3QaHy5zb3J0aW5nLnYxLkxpc3RDYW1lcmFzUmVzcG9uc2USSwoKT3BlbkNhbWVyYRIdLnNvcnRpbmcudjEuT3BlbkNhbWVyYVJlcXVlc3QaHi5zb3J0aW5nLnYxLk9wZW5DYW1lcmFSZXNwb25zZWIGcHJvdG8z");
 
 /**
  * @generated from message sorting.v1.SetPausedResponse
@@ -127,6 +127,36 @@ export const ListCamerasResponseSchema: GenMessage<ListCamerasResponse> = /*@__P
   messageDesc(file_sorting_v1_sorting, 5);
 
 /**
+ * @generated from message sorting.v1.OpenCameraRequest
+ */
+export type OpenCameraRequest = Message<"sorting.v1.OpenCameraRequest"> & {
+  /**
+   * @generated from field: string camera_name = 1;
+   */
+  cameraName: string;
+};
+
+/**
+ * Describes the message sorting.v1.OpenCameraRequest.
+ * Use `create(OpenCameraRequestSchema)` to create a new message.
+ */
+export const OpenCameraRequestSchema: GenMessage<OpenCameraRequest> = /*@__PURE__*/
+  messageDesc(file_sorting_v1_sorting, 6);
+
+/**
+ * @generated from message sorting.v1.OpenCameraResponse
+ */
+export type OpenCameraResponse = Message<"sorting.v1.OpenCameraResponse"> & {
+};
+
+/**
+ * Describes the message sorting.v1.OpenCameraResponse.
+ * Use `create(OpenCameraResponseSchema)` to create a new message.
+ */
+export const OpenCameraResponseSchema: GenMessage<OpenCameraResponse> = /*@__PURE__*/
+  messageDesc(file_sorting_v1_sorting, 7);
+
+/**
  * @generated from service sorting.v1.SortingService
  */
 export const SortingService: GenService<{
@@ -153,6 +183,14 @@ export const SortingService: GenService<{
     methodKind: "unary";
     input: typeof ListCamerasRequestSchema;
     output: typeof ListCamerasResponseSchema;
+  },
+  /**
+   * @generated from rpc sorting.v1.SortingService.OpenCamera
+   */
+  openCamera: {
+    methodKind: "unary";
+    input: typeof OpenCameraRequestSchema;
+    output: typeof OpenCameraResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_sorting_v1_sorting, 0);
