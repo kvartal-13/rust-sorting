@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { Plug, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
-import { CameraVatiant } from "./components";
+import { CameraSettings, CameraVatiant } from "./components";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -37,58 +37,67 @@ export const CameraModal = () => {
   };
   if (!data) return null;
   return (
-    <Dialog open={activeModal === "connect-camera"} onOpenChange={closeModal}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Connect Camera</DialogTitle>
-          <DialogDescription>Select a video stream source</DialogDescription>
-        </DialogHeader>
-        {data.cameras.map((camera) => (
-          <CameraVatiant
-            key={camera}
-            isSelected={selectedCamName === camera}
-            isConnected={
-              system.status !== "disconnected" && system.cameraName === camera
-            }
-            cameraName={camera}
-            onClick={() => {
-              setSelectedCamName(camera);
-            }}
-          />
-        ))}
-        <div className="flex justify-between">
-          <Button variant="outline" onClick={() => void refetch()}>
-            <RefreshCw />
-            Refresh list
-          </Button>
-          {system.status === "disconnected" ? (
-            <Button
-              variant="default"
-              className={cn(
-                selectedCamName !== "" &&
-                  "bg-emerald-400 text-zinc-950 hover:bg-emerald-300",
-              )}
-              onClick={handleConnect}
-            >
-              <Plug />
-              Connect
+    <>
+      <Dialog open={activeModal === "connect-camera"} onOpenChange={closeModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Connect Camera</DialogTitle>
+            <DialogDescription>Select a video stream source</DialogDescription>
+          </DialogHeader>
+          {data.cameras.map((camera) => (
+            <CameraVatiant
+              key={camera}
+              isSelected={selectedCamName === camera}
+              isConnected={
+                system.status !== "disconnected" && system.cameraName === camera
+              }
+              cameraName={camera}
+              onClick={() => {
+                setSelectedCamName(camera);
+              }}
+            />
+          ))}
+          <div className="flex justify-between">
+            <Button variant="outline" onClick={() => void refetch()}>
+              <RefreshCw />
+              Refresh list
             </Button>
-          ) : (
-            <Button
-              variant="default"
-              disabled={selectedCamName !== system.cameraName}
-              className={cn(
-                selectedCamName === system.cameraName &&
-                  "bg-red-400/30 text-red-400 hover:bg-emerald-300",
-              )}
-              onClick={handleDisconnect}
-            >
-              <Plug />
-              Disconnect
-            </Button>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+            {system.status === "disconnected" ? (
+              <Button
+                variant="default"
+                className={cn(
+                  selectedCamName !== "" &&
+                    "bg-emerald-400 text-zinc-950 hover:bg-emerald-300",
+                )}
+                onClick={handleConnect}
+              >
+                <Plug />
+                Connect
+              </Button>
+            ) : (
+              <Button
+                variant="default"
+                disabled={selectedCamName !== system.cameraName}
+                className={cn(
+                  selectedCamName === system.cameraName &&
+                    "bg-red-400/30 text-red-400 hover:bg-emerald-300",
+                )}
+                onClick={handleDisconnect}
+              >
+                <Plug />
+                Disconnect
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+      <CameraSettings
+        activeModal={activeModal}
+        closeModal={closeModal}
+        onApply={(v) => {
+          console.log(v);
+        }}
+      />
+    </>
   );
 };
