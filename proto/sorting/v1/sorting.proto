@@ -7,7 +7,7 @@ service SortingService {
   rpc SetPaused (SetPausedRequest) returns (SetPausedResponse);
   rpc ListCameras (ListCamerasRequest) returns (ListCamerasResponse);
   rpc OpenCamera (OpenCameraRequest) returns (OpenCameraResponse);
-  rpc CloseCamera (CloseCameraRequest) returns (CloseCameraResoponse);
+  rpc CloseCamera (CloseCameraRequest) returns (CloseCameraResponse);
 }
 
 message SetPausedResponse {}
@@ -39,4 +39,4 @@ message OpenCameraRequest {
 message OpenCameraResponse {}
 
 message CloseCameraRequest {}
-message CloseCameraResoponse {}
+message CloseCameraResponse {}

@@ -1,9 +1,10 @@
 use crate::{
     cameras::{ActiveCamera, Camera, fig_spec_camera::FigSpecCamera},
     rpc::sorting_service::pb::{
-        ListCamerasRequest, ListCamerasResponse, OpenCameraRequest, OpenCameraResponse,
+        CloseCameraRequest, CloseCameraResponse, ListCamerasRequest, ListCamerasResponse,
+        OpenCameraRequest, OpenCameraResponse,
     },
-    state::SharedState,
+    state::{AppState, SharedState, SystemState},
 };
 use std::{
     sync::{
@@ -38,6 +39,22 @@ impl MyGrpcService {
             app_state,
         }
     }
+    fn close_camera_inner(&self) -> Result<(), Status> {
+        let old = {
+            let mut app = self.app_state.lock();
+            match app.state {
+                SystemState::Streaming { .. } => {
+                    return Err(Status::failed_precondition("Stop streaming first"));
+                }
+                SystemState::Disconnected => return Ok(()),
+                SystemState::Idle { .. } => {
+                    std::mem::replace(&mut app.state, SystemState::Disconnected)
+                }
+            }
+        };
+        drop(old);
+        return Ok(());
+    }
 }
 #[tonic::async_trait]
 impl SortingService for MyGrpcService {
@@ -53,16 +70,14 @@ impl SortingService for MyGrpcService {
         let is_paused = Arc::clone(&self.paused);
         let (tx, rx) = tokio::sync::mpsc::channel(16);
 
-        let mut camera = {
+        let (samples, bands) = {
             let mut state = self.app_state.lock();
-            state
-                .active_camera
-                .take()
-                .ok_or_else(|| Status::failed_precondition("Camera is not opened"))?
+            let cam = state.camera_mut()?;
+            cam.size().map_err(Status::internal)?
         };
+
         let sorter = self.app_state.lock().sorter.clone();
 
-        let (samples, bands) = camera.size().map_err(Status::internal)?;
         // sorter
         //     .set_camera_wavelengths(wavelengths)
         //     .await
@@ -81,6 +96,8 @@ impl SortingService for MyGrpcService {
 
         let batch_rows = 25usize;
         let mut line_index: u64 = 0;
+
+        let mut camera = AppState::take_camera(&self.app_state)?;
         tokio::spawn(async move {
             loop {
                 if tx.is_closed() {
@@ -138,8 +155,8 @@ impl SortingService for MyGrpcService {
                     );
                 }
             }
-            let _ = camera.close();
         });
+
         Ok(Response::new(ReceiverStream::new(rx)))
     }
     async fn set_paused(
@@ -173,12 +190,16 @@ impl SortingService for MyGrpcService {
         &self,
         request: Request<OpenCameraRequest>,
     ) -> Result<Response<OpenCameraResponse>, Status> {
+        self.close_camera_inner()?;
         let camera_name = request.into_inner().camera_name;
         match camera_name.split_once(':') {
             Some(("test", _serial)) => {
-                let mut camera = TestCamera::new();
+                let mut camera = ActiveCamera::new(Box::new(TestCamera::new()));
                 camera.open().map_err(Status::internal)?;
-                self.app_state.lock().active_camera = Some(ActiveCamera::new(Box::new(camera)));
+                self.app_state.lock().state = SystemState::Idle {
+                    camera,
+                    name: camera_name,
+                };
                 Ok(Response::new(OpenCameraResponse {}))
             }
             Some(("figspec", serial)) => {
@@ -188,14 +209,25 @@ impl SortingService for MyGrpcService {
                     .fig_spec_camera_sdk
                     .clone()
                     .ok_or_else(|| Status::failed_precondition("SDK is not available"))?;
-                let mut camera = FigSpecCamera::new(sdk, serial.to_string());
+                let mut camera =
+                    ActiveCamera::new(Box::new(FigSpecCamera::new(sdk, serial.to_string())));
                 camera.open().map_err(Status::internal)?;
-                self.app_state.lock().active_camera = Some(ActiveCamera::new(Box::new(camera)));
+                self.app_state.lock().state = SystemState::Idle {
+                    camera,
+                    name: camera_name,
+                };
                 Ok(Response::new(OpenCameraResponse {}))
             }
             _ => Err(Status::invalid_argument(format!(
                 "Unknown camera: {camera_name}"
             ))),
         }
+    }
+    async fn close_camera(
+        &self,
+        _request: Request<CloseCameraRequest>,
+    ) -> Result<Response<CloseCameraResponse>, Status> {
+        self.close_camera_inner()?;
+        Ok(Response::new(CloseCameraResponse {}))
     }
 }

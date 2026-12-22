@@ -30,7 +30,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let camera_settings = CameraSettings::load(CAMERA_SETTINGS_PATH.to_string())?;
     let state = Arc::new(Mutex::new(AppState {
         sorter: Arc::new(sorter),
-        active_camera: None,
+        state: state::SystemState::Disconnected,
         fig_spec_camera_sdk: Some(sdk_handle.clone()),
         camera_settings,
     }));

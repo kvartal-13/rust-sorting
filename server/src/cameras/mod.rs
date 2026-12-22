@@ -1,5 +1,6 @@
 use std::ops::{Deref, DerefMut};
 
+pub mod camera_guard;
 pub mod fig_spec_camera;
 pub mod test_camera;
 pub trait Camera {
