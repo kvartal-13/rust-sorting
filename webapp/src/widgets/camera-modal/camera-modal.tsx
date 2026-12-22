@@ -16,12 +16,13 @@ import { SortingService } from "@/gen/sorting/v1/sorting_pb";
 import { useAppStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 
-export const CameraConnect = () => {
+export const CameraModal = () => {
   const { setConnected, activeModal, closeModal, system, setDisconnected } =
     useAppStore((state) => state);
   const [selectedCamName, setSelectedCamName] = useState("");
   const { data, refetch } = useQuery(SortingService.method.listCameras);
   const openCamera = useMutation(SortingService.method.openCamera);
+  const closeCamera = useMutation(SortingService.method.closeCamera);
   const handleConnect = () => {
     if (selectedCamName === "") return;
     openCamera.mutate({ cameraName: selectedCamName });
@@ -30,7 +31,7 @@ export const CameraConnect = () => {
   };
   const handleDisconnect = () => {
     if (selectedCamName === "") return;
-    // openCamera.mutate({ cameraName: selectedCamName });
+    closeCamera.mutate({});
     setDisconnected();
     closeModal();
   };

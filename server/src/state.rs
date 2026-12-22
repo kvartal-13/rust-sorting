@@ -54,8 +54,19 @@ impl AppState {
         match std::mem::replace(&mut self.state, SystemState::Disconnected) {
             SystemState::Streaming { name } => {
                 self.state = SystemState::Idle { camera, name };
+                tracing::info!("state: Streaming -> {}", self.state);
             }
             other => self.state = other,
+        }
+    }
+}
+
+impl std::fmt::Display for SystemState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            SystemState::Disconnected => write!(f, "Disconnected"),
+            SystemState::Idle { name, .. } => write!(f, "Idle({name})"),
+            SystemState::Streaming { name } => write!(f, "Streaming({name})"),
         }
     }
 }

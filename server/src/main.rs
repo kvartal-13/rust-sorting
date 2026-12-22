@@ -6,7 +6,10 @@ mod sdk;
 mod sorting;
 use http::HeaderName;
 use parking_lot::Mutex;
+
 mod state;
+use crate::rpc::logger::{self, grpc_trace_layer};
+use crate::sdk::sorting_actor::spawn_sorting_actor;
 use crate::{
     camera_settings::CameraSettings,
     rpc::sorting_service::{MyGrpcService, pb::sorting_service_server::SortingServiceServer},
@@ -17,7 +20,6 @@ use std::{net::SocketAddr, sync::Arc};
 use tonic::transport::Server;
 use tower_http::cors::{Any, CorsLayer};
 
-use crate::sdk::sorting_actor::spawn_sorting_actor;
 const DLL_PATH: &str = "fig_spec_sdk/no_camera/FigSpec.Sorting.C.dll";
 const WHITE_CALIBRATION_PATH: &str = "test_data/Temp.figspecwhite";
 const BLACK_CALIBRATION_PATH: &str = "test_data/Temp.figspecblack";
@@ -25,6 +27,8 @@ const MODEL_PATH: &str = "test_data/2.0-20261123_121607.fsmodel";
 const CAMERA_SETTINGS_PATH: &str = "./";
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    logger::init();
+
     let (sdk_handle, sdk_thread) = spawn_sorting_actor(DLL_PATH.to_string());
     let sorter = FigSpecSorter::new(sdk_handle.clone());
     let camera_settings = CameraSettings::load(CAMERA_SETTINGS_PATH.to_string())?;
@@ -50,6 +54,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Server is listening at {}", addr);
     Server::builder()
         .accept_http1(true)
+        .layer(logger::grpc_trace_layer())
         .layer(cors)
         .layer(tonic_web::GrpcWebLayer::new())
         .add_service(SortingServiceServer::new(service))

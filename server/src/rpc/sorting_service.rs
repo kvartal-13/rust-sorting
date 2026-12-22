@@ -1,5 +1,5 @@
 use crate::{
-    cameras::{ActiveCamera, Camera, fig_spec_camera::FigSpecCamera},
+    cameras::{ActiveCamera, fig_spec_camera::FigSpecCamera},
     rpc::sorting_service::pb::{
         CloseCameraRequest, CloseCameraResponse, ListCamerasRequest, ListCamerasResponse,
         OpenCameraRequest, OpenCameraResponse,
@@ -42,13 +42,15 @@ impl MyGrpcService {
     fn close_camera_inner(&self) -> Result<(), Status> {
         let old = {
             let mut app = self.app_state.lock();
+
             match app.state {
                 SystemState::Streaming { .. } => {
                     return Err(Status::failed_precondition("Stop streaming first"));
                 }
                 SystemState::Disconnected => return Ok(()),
                 SystemState::Idle { .. } => {
-                    std::mem::replace(&mut app.state, SystemState::Disconnected)
+                    let old = std::mem::replace(&mut app.state, SystemState::Disconnected);
+                    tracing::info!("state: {old} -> Disconnected");
                 }
             }
         };
@@ -196,10 +198,12 @@ impl SortingService for MyGrpcService {
             Some(("test", _serial)) => {
                 let mut camera = ActiveCamera::new(Box::new(TestCamera::new()));
                 camera.open().map_err(Status::internal)?;
-                self.app_state.lock().state = SystemState::Idle {
+                let mut app = self.app_state.lock();
+                app.state = SystemState::Idle {
                     camera,
                     name: camera_name,
                 };
+                tracing::info!("state: -> {}", app.state);
                 Ok(Response::new(OpenCameraResponse {}))
             }
             Some(("figspec", serial)) => {
@@ -212,10 +216,12 @@ impl SortingService for MyGrpcService {
                 let mut camera =
                     ActiveCamera::new(Box::new(FigSpecCamera::new(sdk, serial.to_string())));
                 camera.open().map_err(Status::internal)?;
-                self.app_state.lock().state = SystemState::Idle {
+                let mut app = self.app_state.lock();
+                app.state = SystemState::Idle {
                     camera,
                     name: camera_name,
                 };
+                tracing::info!("state: -> {}", app.state);
                 Ok(Response::new(OpenCameraResponse {}))
             }
             _ => Err(Status::invalid_argument(format!(
