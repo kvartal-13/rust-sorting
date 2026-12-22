@@ -17,19 +17,26 @@ import { useAppStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 
 export const CameraConnect = () => {
-  const { setConnected, activeModal, closeModal} = useAppStore((state) => state);
-  const [selectedCamName, setSelectedCamName] = useState('')
+  const { setConnected, activeModal, closeModal, system, setDisconnected } =
+    useAppStore((state) => state);
+  const [selectedCamName, setSelectedCamName] = useState("");
   const { data, refetch } = useQuery(SortingService.method.listCameras);
   const openCamera = useMutation(SortingService.method.openCamera);
   const handleConnect = () => {
     if (selectedCamName === "") return;
-    openCamera.mutate({ cameraName:selectedCamName});
-    setConnected(selectedCamName)
-    closeModal()
+    openCamera.mutate({ cameraName: selectedCamName });
+    setConnected(selectedCamName);
+    closeModal();
+  };
+  const handleDisconnect = () => {
+    if (selectedCamName === "") return;
+    // openCamera.mutate({ cameraName: selectedCamName });
+    setDisconnected();
+    closeModal();
   };
   if (!data) return null;
   return (
-    <Dialog open={activeModal==='connect-camera'} onOpenChange={closeModal}>
+    <Dialog open={activeModal === "connect-camera"} onOpenChange={closeModal}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Connect Camera</DialogTitle>
@@ -39,6 +46,9 @@ export const CameraConnect = () => {
           <CameraVatiant
             key={camera}
             isSelected={selectedCamName === camera}
+            isConnected={
+              system.status !== "disconnected" && system.cameraName === camera
+            }
             cameraName={camera}
             onClick={() => {
               setSelectedCamName(camera);
@@ -50,17 +60,32 @@ export const CameraConnect = () => {
             <RefreshCw />
             Refresh list
           </Button>
-          <Button
-            variant="default"
-            className={cn(
-              selectedCamName!== "" &&
-                "bg-emerald-400 text-zinc-950 hover:bg-emerald-300",
-            )}
-            onClick={handleConnect}
-          >
-            <Plug />
-            Connect
-          </Button>
+          {system.status === "disconnected" ? (
+            <Button
+              variant="default"
+              className={cn(
+                selectedCamName !== "" &&
+                  "bg-emerald-400 text-zinc-950 hover:bg-emerald-300",
+              )}
+              onClick={handleConnect}
+            >
+              <Plug />
+              Connect
+            </Button>
+          ) : (
+            <Button
+              variant="default"
+              disabled={selectedCamName !== system.cameraName}
+              className={cn(
+                selectedCamName === system.cameraName &&
+                  "bg-red-400/30 text-red-400 hover:bg-emerald-300",
+              )}
+              onClick={handleDisconnect}
+            >
+              <Plug />
+              Disconnect
+            </Button>
+          )}
         </div>
       </DialogContent>
     </Dialog>
