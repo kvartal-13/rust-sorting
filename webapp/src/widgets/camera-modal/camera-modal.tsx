@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { Plug, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
-import { CameraSettings, CameraVatiant } from "./components";
+import { CameraSettingsForm, CameraVatiant } from "./components";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -91,13 +91,20 @@ export const CameraModal = () => {
           </div>
         </DialogContent>
       </Dialog>
-      <CameraSettings
-        activeModal={activeModal}
-        closeModal={closeModal}
-        onApply={(v) => {
-          console.log(v);
-        }}
-      />
+      <Dialog
+        open={activeModal === "camera-settings"}
+        onOpenChange={closeModal}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Camera settings</DialogTitle>
+            <DialogDescription>
+              Adjust frame rate, exposure, gain, and pixel ROI
+            </DialogDescription>
+          </DialogHeader>
+          <CameraSettingsForm />
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

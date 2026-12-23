@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file sorting/v1/sorting.proto.
  */
 export const file_sorting_v1_sorting: GenFile = /*@__PURE__*/
-  fileDesc("Chhzb3J0aW5nL3YxL3NvcnRpbmcucHJvdG8SCnNvcnRpbmcudjEiEwoRU2V0UGF1c2VkUmVzcG9uc2UiPQoTU3RyZWFtRnJhbWVzUmVxdWVzdBISCgpiYXRjaF9yb3dzGAEgASgNEhIKCnRhcmdldF9mcHMYAiABKA0iIgoQU2V0UGF1c2VkUmVxdWVzdBIOCgZwYXVzZWQYASABKAgiVQoUU3RyZWFtRnJhbWVzUmVzcG9uc2USDQoFd2lkdGgYASABKA0SDAoEcm93cxgCIAEoDRISCgpsaW5lX2luZGV4GAMgASgEEgwKBHJnYmEYBCABKAwiFAoSTGlzdENhbWVyYXNSZXF1ZXN0IiYKE0xpc3RDYW1lcmFzUmVzcG9uc2USDwoHY2FtZXJhcxgBIAMoCSIoChFPcGVuQ2FtZXJhUmVxdWVzdBITCgtjYW1lcmFfbmFtZRgBIAEoCSIUChJPcGVuQ2FtZXJhUmVzcG9uc2UiFAoSQ2xvc2VDYW1lcmFSZXF1ZXN0IhUKE0Nsb3NlQ2FtZXJhUmVzcG9uc2UynAMKDlNvcnRpbmdTZXJ2aWNlElMKDFN0cmVhbUZyYW1lcxIfLnNvcnRpbmcudjEuU3RyZWFtRnJhbWVzUmVxdWVzdBogLnNvcnRpbmcudjEuU3RyZWFtRnJhbWVzUmVzcG9uc2UwARJICglTZXRQYXVzZWQSHC5zb3J0aW5nLnYxLlNldFBhdXNlZFJlcXVlc3QaHS5zb3J0aW5nLnYxLlNldFBhdXNlZFJlc3BvbnNlEk4KC0xpc3RDYW1lcmFzEh4uc29ydGluZy52MS5MaXN0Q2FtZXJhc1JlcXVlc3QaHy5zb3J0aW5nLnYxLkxpc3RDYW1lcmFzUmVzcG9uc2USSwoKT3BlbkNhbWVyYRIdLnNvcnRpbmcudjEuT3BlbkNhbWVyYVJlcXVlc3QaHi5zb3J0aW5nLnYxLk9wZW5DYW1lcmFSZXNwb25zZRJOCgtDbG9zZUNhbWVyYRIeLnNvcnRpbmcudjEuQ2xvc2VDYW1lcmFSZXF1ZXN0Gh8uc29ydGluZy52MS5DbG9zZUNhbWVyYVJlc3BvbnNlYgZwcm90bzM");
+  fileDesc("Chhzb3J0aW5nL3YxL3NvcnRpbmcucHJvdG8SCnNvcnRpbmcudjEiEwoRU2V0UGF1c2VkUmVzcG9uc2UiPQoTU3RyZWFtRnJhbWVzUmVxdWVzdBISCgpiYXRjaF9yb3dzGAEgASgNEhIKCnRhcmdldF9mcHMYAiABKA0iIgoQU2V0UGF1c2VkUmVxdWVzdBIOCgZwYXVzZWQYASABKAgiVQoUU3RyZWFtRnJhbWVzUmVzcG9uc2USDQoFd2lkdGgYASABKA0SDAoEcm93cxgCIAEoDRISCgpsaW5lX2luZGV4GAMgASgEEgwKBHJnYmEYBCABKAwiFAoSTGlzdENhbWVyYXNSZXF1ZXN0IiYKE0xpc3RDYW1lcmFzUmVzcG9uc2USDwoHY2FtZXJhcxgBIAMoCSIoChFPcGVuQ2FtZXJhUmVxdWVzdBITCgtjYW1lcmFfbmFtZRgBIAEoCSIUChJPcGVuQ2FtZXJhUmVzcG9uc2UiFAoSQ2xvc2VDYW1lcmFSZXF1ZXN0IhUKE0Nsb3NlQ2FtZXJhUmVzcG9uc2UiZAoOQ2FtZXJhU2V0dGluZ3MSCwoDZnBzGAEgASgCEhMKC2V4cG9zdXJlX3VzGAIgASgCEgwKBGdhaW4YAyABKA0SEQoJcm9pX3N0YXJ0GAQgASgFEg8KB3JvaV9lbmQYBSABKAUiSAoYU2V0Q2FtZXJhU2V0dGluZ3NSZXF1ZXN0EiwKCHNldHRpbmdzGAEgASgLMhouc29ydGluZy52MS5DYW1lcmFTZXR0aW5ncyIbChlTZXRDYW1lcmFTZXR0aW5nc1Jlc3BvbnNlIhEKD0dldFN0YXRlUmVxdWVzdCJHChBHZXRTdGF0ZVJlc3BvbnNlEjMKD2NhbWVyYV9zZXR0aW5ncxgBIAEoCzIaLnNvcnRpbmcudjEuQ2FtZXJhU2V0dGluZ3MyxQQKDlNvcnRpbmdTZXJ2aWNlElMKDFN0cmVhbUZyYW1lcxIfLnNvcnRpbmcudjEuU3RyZWFtRnJhbWVzUmVxdWVzdBogLnNvcnRpbmcudjEuU3RyZWFtRnJhbWVzUmVzcG9uc2UwARJICglTZXRQYXVzZWQSHC5zb3J0aW5nLnYxLlNldFBhdXNlZFJlcXVlc3QaHS5zb3J0aW5nLnYxLlNldFBhdXNlZFJlc3BvbnNlEk4KC0xpc3RDYW1lcmFzEh4uc29ydGluZy52MS5MaXN0Q2FtZXJhc1JlcXVlc3QaHy5zb3J0aW5nLnYxLkxpc3RDYW1lcmFzUmVzcG9uc2USSwoKT3BlbkNhbWVyYRIdLnNvcnRpbmcudjEuT3BlbkNhbWVyYVJlcXVlc3QaHi5zb3J0aW5nLnYxLk9wZW5DYW1lcmFSZXNwb25zZRJOCgtDbG9zZUNhbWVyYRIeLnNvcnRpbmcudjEuQ2xvc2VDYW1lcmFSZXF1ZXN0Gh8uc29ydGluZy52MS5DbG9zZUNhbWVyYVJlc3BvbnNlEmAKEVNldENhbWVyYVNldHRpbmdzEiQuc29ydGluZy52MS5TZXRDYW1lcmFTZXR0aW5nc1JlcXVlc3QaJS5zb3J0aW5nLnYxLlNldENhbWVyYVNldHRpbmdzUmVzcG9uc2USRQoIR2V0U3RhdGUSGy5zb3J0aW5nLnYxLkdldFN0YXRlUmVxdWVzdBocLnNvcnRpbmcudjEuR2V0U3RhdGVSZXNwb25zZWIGcHJvdG8z");
 
 /**
  * @generated from message sorting.v1.SetPausedResponse
@@ -183,6 +183,103 @@ export const CloseCameraResponseSchema: GenMessage<CloseCameraResponse> = /*@__P
   messageDesc(file_sorting_v1_sorting, 9);
 
 /**
+ * @generated from message sorting.v1.CameraSettings
+ */
+export type CameraSettings = Message<"sorting.v1.CameraSettings"> & {
+  /**
+   * @generated from field: float fps = 1;
+   */
+  fps: number;
+
+  /**
+   * @generated from field: float exposure_us = 2;
+   */
+  exposureUs: number;
+
+  /**
+   * @generated from field: uint32 gain = 3;
+   */
+  gain: number;
+
+  /**
+   * @generated from field: int32 roi_start = 4;
+   */
+  roiStart: number;
+
+  /**
+   * @generated from field: int32 roi_end = 5;
+   */
+  roiEnd: number;
+};
+
+/**
+ * Describes the message sorting.v1.CameraSettings.
+ * Use `create(CameraSettingsSchema)` to create a new message.
+ */
+export const CameraSettingsSchema: GenMessage<CameraSettings> = /*@__PURE__*/
+  messageDesc(file_sorting_v1_sorting, 10);
+
+/**
+ * @generated from message sorting.v1.SetCameraSettingsRequest
+ */
+export type SetCameraSettingsRequest = Message<"sorting.v1.SetCameraSettingsRequest"> & {
+  /**
+   * @generated from field: sorting.v1.CameraSettings settings = 1;
+   */
+  settings?: CameraSettings | undefined;
+};
+
+/**
+ * Describes the message sorting.v1.SetCameraSettingsRequest.
+ * Use `create(SetCameraSettingsRequestSchema)` to create a new message.
+ */
+export const SetCameraSettingsRequestSchema: GenMessage<SetCameraSettingsRequest> = /*@__PURE__*/
+  messageDesc(file_sorting_v1_sorting, 11);
+
+/**
+ * @generated from message sorting.v1.SetCameraSettingsResponse
+ */
+export type SetCameraSettingsResponse = Message<"sorting.v1.SetCameraSettingsResponse"> & {
+};
+
+/**
+ * Describes the message sorting.v1.SetCameraSettingsResponse.
+ * Use `create(SetCameraSettingsResponseSchema)` to create a new message.
+ */
+export const SetCameraSettingsResponseSchema: GenMessage<SetCameraSettingsResponse> = /*@__PURE__*/
+  messageDesc(file_sorting_v1_sorting, 12);
+
+/**
+ * @generated from message sorting.v1.GetStateRequest
+ */
+export type GetStateRequest = Message<"sorting.v1.GetStateRequest"> & {
+};
+
+/**
+ * Describes the message sorting.v1.GetStateRequest.
+ * Use `create(GetStateRequestSchema)` to create a new message.
+ */
+export const GetStateRequestSchema: GenMessage<GetStateRequest> = /*@__PURE__*/
+  messageDesc(file_sorting_v1_sorting, 13);
+
+/**
+ * @generated from message sorting.v1.GetStateResponse
+ */
+export type GetStateResponse = Message<"sorting.v1.GetStateResponse"> & {
+  /**
+   * @generated from field: sorting.v1.CameraSettings camera_settings = 1;
+   */
+  cameraSettings?: CameraSettings | undefined;
+};
+
+/**
+ * Describes the message sorting.v1.GetStateResponse.
+ * Use `create(GetStateResponseSchema)` to create a new message.
+ */
+export const GetStateResponseSchema: GenMessage<GetStateResponse> = /*@__PURE__*/
+  messageDesc(file_sorting_v1_sorting, 14);
+
+/**
  * @generated from service sorting.v1.SortingService
  */
 export const SortingService: GenService<{
@@ -225,6 +322,22 @@ export const SortingService: GenService<{
     methodKind: "unary";
     input: typeof CloseCameraRequestSchema;
     output: typeof CloseCameraResponseSchema;
+  },
+  /**
+   * @generated from rpc sorting.v1.SortingService.SetCameraSettings
+   */
+  setCameraSettings: {
+    methodKind: "unary";
+    input: typeof SetCameraSettingsRequestSchema;
+    output: typeof SetCameraSettingsResponseSchema;
+  },
+  /**
+   * @generated from rpc sorting.v1.SortingService.GetState
+   */
+  getState: {
+    methodKind: "unary";
+    input: typeof GetStateRequestSchema;
+    output: typeof GetStateResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_sorting_v1_sorting, 0);

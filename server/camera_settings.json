@@ -1,0 +1,7 @@
+{
+  "fps": 100.0,
+  "exposure_us": 60.0,
+  "gain": 0,
+  "roi_start": 10,
+  "roi_end": 639
+}

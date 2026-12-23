@@ -9,7 +9,7 @@ pub struct CameraSettings {
     pub roi_start: i32,
     pub roi_end: i32,
 }
-const CAMERA_SETTINGS_PATH: &str = "./";
+const CAMERA_SETTINGS_PATH: &str = "./camera_settings.json";
 impl Default for CameraSettings {
     fn default() -> Self {
         Self {
