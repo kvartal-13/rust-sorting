@@ -18,6 +18,10 @@ pub struct FigSpecSdk {
     fs_classify_frame_bgr: FsSortingClassifyFrameBgr,
     fs_camera_search: FsCameraSearch,
     fs_camera_serial_number: FsCameraSerialNumber,
+    fs_set_sample_range: FsSortingSetSampleRange,
+    fs_camera_set_frame_rate: FsCameraSetFrameRate,
+    fs_camera_set_exposure_time: FsCameraSetExposureTime,
+    fs_camera_set_gain: FsCameraSetGain,
     _lib: Library,
 }
 impl FigSpecSdk {
@@ -42,6 +46,10 @@ impl FigSpecSdk {
             fs_classify_frame_bgr,
             fs_camera_search,
             fs_camera_serial_number,
+            fs_set_sample_range,
+            fs_camera_set_frame_rate,
+            fs_camera_set_exposure_time,
+            fs_camera_set_gain,
         ) = unsafe {
             (
                 *lib.get::<FsSortingInit>(c"fs_sorting_init")?,
@@ -56,6 +64,10 @@ impl FigSpecSdk {
                 *lib.get(c"fs_sorting_classify_frame_bgr")?,
                 *lib.get(c"fs_sorting_camera_search")?,
                 *lib.get(c"fs_sorting_camera_serial_number")?,
+                *lib.get(c"fs_sorting_set_sample_range")?,
+                *lib.get(c"fs_sorting_camera_set_frame_rate")?,
+                *lib.get(c"fs_sorting_camera_set_exposure_time")?,
+                *lib.get(c"fs_sorting_camera_set_gain")?,
             )
         };
         Ok(FigSpecSdk {
@@ -71,6 +83,10 @@ impl FigSpecSdk {
             fs_classify_frame_bgr,
             fs_camera_search,
             fs_camera_serial_number,
+            fs_set_sample_range,
+            fs_camera_set_frame_rate,
+            fs_camera_set_exposure_time,
+            fs_camera_set_gain,
             _lib: lib,
         })
     }
@@ -281,6 +297,49 @@ impl FigSpecSdk {
             cameras_serials.push(read_c_string(&buf));
         }
         Ok(cameras_serials)
+    }
+    pub fn set_sample_range(&self, start_index: i32, end_index: i32) -> Result<(), String> {
+        let mut err_buf = [0u8; 1024];
+        let code = unsafe {
+            (self.fs_set_sample_range)(
+                start_index as c_int,
+                end_index as c_int,
+                err_buf.as_mut_ptr() as *mut c_char,
+                err_buf.len() as c_int,
+            )
+        };
+        if code == 0 {
+            Ok(())
+        } else {
+            Err(read_c_string(&err_buf))
+        }
+    }
+
+    pub fn camera_set_frame_rate(&self, fps: f32) -> Result<(), String> {
+        let code = unsafe { (self.fs_camera_set_frame_rate)(fps) };
+        if code == 0 {
+            Ok(())
+        } else {
+            Err(self.last_error())
+        }
+    }
+
+    pub fn camera_set_exposure_time(&self, micro_seconds: f32) -> Result<(), String> {
+        let code = unsafe { (self.fs_camera_set_exposure_time)(micro_seconds) };
+        if code == 0 {
+            Ok(())
+        } else {
+            Err(self.last_error())
+        }
+    }
+
+    pub fn camera_set_gain(&self, gain: f32) -> Result<(), String> {
+        let code = unsafe { (self.fs_camera_set_gain)(gain) };
+        if code == 0 {
+            Ok(())
+        } else {
+            Err(self.last_error())
+        }
     }
 }
 impl Drop for FigSpecSdk {

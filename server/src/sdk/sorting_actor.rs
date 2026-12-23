@@ -1,4 +1,7 @@
-use crate::sdk::FigSpecSdk;
+use crate::{
+    camera_settings::CameraSettings,
+    sdk::{self, FigSpecSdk},
+};
 use std::thread;
 use tokio::sync::oneshot;
 
@@ -35,6 +38,12 @@ enum SortingCommand {
         reply: oneshot::Sender<Result<(Vec<u8>, Vec<u8>), String>>,
     },
     Shutdown,
+    ApplyCameraSettings {
+        old: CameraSettings,
+        new: CameraSettings,
+        apply_hw: bool,
+        reply: oneshot::Sender<Result<(), String>>,
+    },
 }
 #[derive(Clone)]
 pub struct SdkHandle {
@@ -143,6 +152,27 @@ impl SdkHandle {
     pub async fn shutdown(&self) {
         self.tx.send(SortingCommand::Shutdown).await;
     }
+    pub async fn save_camera_settings(
+        &self,
+        old: CameraSettings,
+        new: CameraSettings,
+        apply_hw: bool,
+    ) -> Result<(), String> {
+        let (reply_tx, reply_rx) = oneshot::channel();
+        let cmd = SortingCommand::ApplyCameraSettings {
+            old,
+            new,
+            apply_hw,
+            reply: reply_tx,
+        };
+        if self.tx.send(cmd).await.is_err() {
+            return Err("SDK actor stopped".to_string());
+        }
+
+        reply_rx
+            .await
+            .map_err(|_| "SDK actor dropped reply".to_string())?
+    }
 }
 pub fn spawn_sorting_actor(dll_path: String) -> (SdkHandle, std::thread::JoinHandle<()>) {
     let (tx, mut rx) = tokio::sync::mpsc::channel::<SortingCommand>(128);
@@ -202,6 +232,18 @@ pub fn spawn_sorting_actor(dll_path: String) -> (SdkHandle, std::thread::JoinHan
                 }
                 SortingCommand::Shutdown => {
                     break;
+                }
+                SortingCommand::ApplyCameraSettings {
+                    old,
+                    new,
+                    apply_hw,
+                    reply,
+                } => {
+                    let res = sdk::utils::apply_to_sdk(&sdk, &old, &new, apply_hw);
+                    if res.is_err() {
+                        sdk::utils::rollback_sdk(&sdk, &new, &old, apply_hw);
+                    }
+                    let _ = reply.send(res);
                 }
             }
         }

@@ -23,3 +23,9 @@ pub(super) type FsSortingClassifyFrameBgr = unsafe extern "C" fn(
 ) -> c_int;
 pub(super) type FsCameraSearch = unsafe extern "C" fn(*const c_char, *mut c_char, c_int) -> c_int;
 pub(super) type FsCameraSerialNumber = unsafe extern "C" fn(c_int, *mut c_char, c_int) -> c_int;
+
+pub(super) type FsSortingSetSampleRange =
+    unsafe extern "C" fn(c_int, c_int, *mut c_char, c_int) -> c_int;
+pub(super) type FsCameraSetFrameRate = unsafe extern "C" fn(f32) -> c_int;
+pub(super) type FsCameraSetExposureTime = unsafe extern "C" fn(f32) -> c_int;
+pub(super) type FsCameraSetGain = unsafe extern "C" fn(f32) -> c_int;

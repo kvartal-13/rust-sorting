@@ -8,6 +8,8 @@ service SortingService {
   rpc ListCameras (ListCamerasRequest) returns (ListCamerasResponse);
   rpc OpenCamera (OpenCameraRequest) returns (OpenCameraResponse);
   rpc CloseCamera (CloseCameraRequest) returns (CloseCameraResponse);
+  rpc SetCameraSettings (SetCameraSettingsRequest) returns (SetCameraSettingsResponse);
+  rpc GetState(GetStateRequest) returns (GetStateResponse);
 }
 
 message SetPausedResponse {}
@@ -40,3 +42,20 @@ message OpenCameraResponse {}
 
 message CloseCameraRequest {}
 message CloseCameraResponse {}
+
+message CameraSettings {
+  float fps = 1;
+  float exposure_us = 2;
+  uint32 gain = 3;      
+  int32 roi_start = 4;
+  int32 roi_end = 5;
+}
+message SetCameraSettingsRequest {
+  CameraSettings settings = 1;
+}
+message SetCameraSettingsResponse {}
+
+message GetStateRequest {}
+message GetStateResponse {
+  CameraSettings  camera_settings = 1;
+}

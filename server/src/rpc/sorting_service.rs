@@ -1,8 +1,10 @@
 use crate::{
+    camera_settings::{self, CameraSettings},
     cameras::{ActiveCamera, fig_spec_camera::FigSpecCamera},
     rpc::sorting_service::pb::{
-        CloseCameraRequest, CloseCameraResponse, ListCamerasRequest, ListCamerasResponse,
-        OpenCameraRequest, OpenCameraResponse,
+        CloseCameraRequest, CloseCameraResponse, GetStateRequest, GetStateResponse,
+        ListCamerasRequest, ListCamerasResponse, OpenCameraRequest, OpenCameraResponse,
+        SetCameraSettingsRequest, SetCameraSettingsResponse,
     },
     state::{AppState, SharedState, SystemState},
 };
@@ -207,14 +209,14 @@ impl SortingService for MyGrpcService {
                 Ok(Response::new(OpenCameraResponse {}))
             }
             Some(("figspec", serial)) => {
-                let sdk = self
+                let actor = self
                     .app_state
                     .lock()
                     .fig_spec_camera_sdk
                     .clone()
                     .ok_or_else(|| Status::failed_precondition("SDK is not available"))?;
                 let mut camera =
-                    ActiveCamera::new(Box::new(FigSpecCamera::new(sdk, serial.to_string())));
+                    ActiveCamera::new(Box::new(FigSpecCamera::new(actor, serial.to_string())));
                 camera.open().map_err(Status::internal)?;
                 let mut app = self.app_state.lock();
                 app.state = SystemState::Idle {
@@ -236,4 +238,91 @@ impl SortingService for MyGrpcService {
         self.close_camera_inner()?;
         Ok(Response::new(CloseCameraResponse {}))
     }
+    async fn set_camera_settings(
+        &self,
+        request: Request<SetCameraSettingsRequest>,
+    ) -> Result<Response<SetCameraSettingsResponse>, Status> {
+        let raw = request
+            .into_inner()
+            .settings
+            .ok_or_else(|| Status::invalid_argument("settings is required"))?;
+        let new_settings = parse_camera_settings(raw)?;
+
+        let (old_settings, actor, apply_hw) = {
+            let app = self.app_state.lock();
+            let actor = app
+                .fig_spec_camera_sdk
+                .clone()
+                .ok_or_else(|| Status::failed_precondition("SDK is not available"))?;
+            let apply_hw = matches!(
+                &app.state,
+                SystemState::Idle { name, .. } if name != "test:test"
+            );
+            (app.camera_settings.clone(), actor, apply_hw)
+        };
+
+        actor
+            .save_camera_settings(old_settings, new_settings.clone(), apply_hw)
+            .await
+            .map_err(Status::internal)?;
+
+        new_settings.save().map_err(Status::internal)?;
+
+        self.app_state.lock().camera_settings = new_settings;
+
+        Ok(Response::new(SetCameraSettingsResponse {}))
+    }
+    async fn get_state(
+        &self,
+        _request: Request<GetStateRequest>,
+    ) -> Result<Response<GetStateResponse>, Status> {
+        let app = self.app_state.lock();
+        let s = &app.camera_settings;
+
+        let camera_settings = pb::CameraSettings {
+            fps: s.fps,
+            exposure_us: s.exposure_us,
+            gain: s.gain as u32,
+            roi_start: s.roi_start,
+            roi_end: s.roi_end,
+        };
+
+        Ok(Response::new(GetStateResponse {
+            camera_settings: Some(camera_settings),
+        }))
+    }
+}
+
+fn parse_camera_settings(s: pb::CameraSettings) -> Result<CameraSettings, Status> {
+    if !s.fps.is_finite() || s.fps <= 0.0 {
+        return Err(Status::invalid_argument("fps must be > 0"));
+    }
+    if !s.exposure_us.is_finite() || s.exposure_us <= 0.0 {
+        return Err(Status::invalid_argument("exposure_us must be > 0"));
+    }
+
+    let frame_period_us = 1_000_000.0 / s.fps;
+    if s.exposure_us > frame_period_us {
+        return Err(Status::invalid_argument(format!(
+            "exposure_us ({}) > frame period ({frame_period_us:.1} us) at {} fps",
+            s.exposure_us, s.fps
+        )));
+    }
+
+    if s.gain > 2 {
+        return Err(Status::invalid_argument("gain must be 0, 1, or 2"));
+    }
+    if s.roi_start < 0 || s.roi_end <= s.roi_start {
+        return Err(Status::invalid_argument(
+            "invalid ROI: require 0 <= roi_start < roi_end",
+        ));
+    }
+
+    Ok(CameraSettings {
+        fps: s.fps,
+        exposure_us: s.exposure_us,
+        gain: s.gain as u8,
+        roi_start: s.roi_start,
+        roi_end: s.roi_end,
+    })
 }
